@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>АнтиЛень Шар: 1500+ квестов против скуки</title>
+
+  <!-- Telegram Mini Apps SDK (безопасно игнорируется в обычном браузере) -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Подключение шрифтов: приоритет TT Fors, с геометрическим фоллбеком Onest / Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"TT Fors"', '"TT Fors Trial"', 'Onest', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            mystic: {
+              900: '#090518',
+              800: '#140c33',
+              700: '#231557',
+              600: '#44107a',
+              500: '#7928ca',
+              400: '#ff0080',
+              300: '#00dfd8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       ГЛОБАЛЬНАЯ ТИПОГРАФИКА: TT FORS
+       ========================================================================== */
+    @font-face {
+      font-family: 'TT Fors';
+      src: local('TT Fors'), local('TT Fors Regular'), local('TTFors-Regular');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TT Fors';
+      src: local('TT Fors Medium'), local('TTFors-Medium');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TT Fors';
+      src: local('TT Fors DemiBold'), local('TT Fors Bold'), local('TTFors-Bold');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'TT Fors';
+      src: local('TT Fors ExtraBold'), local('TT Fors Black'), local('TTFors-ExtraBold');
+      font-weight: 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    html, body, button, input, textarea, select {
+      font-family: 'TT Fors', 'TT Fors Trial', 'Onest', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ==========================================================================
+       АНИМАЦИЯ ПОКОЯ (ПАРЕНИЕ)
+       ========================================================================== */
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(1.2deg); }
+    }
+    .animate-orb-float {
+      animation: orbFloat 5.5s ease-in-out infinite;
+    }
+
+    /* ==========================================================================
+       АНИМАЦИЯ ТОРНАДО (ВИХРЬ / ЦИКЛОН ДЛЯ ШАРА)
+       ========================================================================== */
+    @keyframes tornadoSway {
+      0%   { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+      12%  { transform: translate(-10px, -6px) rotate(-6deg) scale(1.04) skewX(-3deg); }
+      25%  { transform: translate(11px, -10px) rotate(7deg) scale(1.07) skewX(4deg); }
+      37%  { transform: translate(-9px, 5px) rotate(-8deg) scale(1.03) skewX(-4deg); }
+      50%  { transform: translate(12px, -8px) rotate(6deg) scale(1.08) skewX(3deg); }
+      62%  { transform: translate(-12px, -4px) rotate(-7deg) scale(1.04) skewX(-3deg); }
+      75%  { transform: translate(9px, 6px) rotate(8deg) scale(1.06) skewX(4deg); }
+      87%  { transform: translate(-7px, -9px) rotate(-5deg) scale(1.03) skewX(-2deg); }
+      100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+    }
+
+    @keyframes tornadoFunnelOuter {
+      0%   { transform: rotateZ(0deg) rotateX(62deg) scale(0.95); opacity: 0.9; }
+      50%  { transform: rotateZ(180deg) rotateX(55deg) scale(1.12); opacity: 1; }
+      100% { transform: rotateZ(360deg) rotateX(62deg) scale(0.95); opacity: 0.9; }
+    }
+
+    @keyframes tornadoFunnelMid {
+      0%   { transform: rotateZ(360deg) rotateX(66deg) scale(0.85); }
+      50%  { transform: rotateZ(180deg) rotateX(58deg) scale(1.05); }
+      100% { transform: rotateZ(0deg) rotateX(66deg) scale(0.85); }
+    }
+
+    @keyframes tornadoFunnelInner {
+      0%   { transform: rotateZ(0deg) rotateX(70deg) translateY(10px) scale(0.75); }
+      50%  { transform: rotateZ(180deg) rotateX(64deg) translateY(-10px) scale(0.92); }
+      100% { transform: rotateZ(360deg) rotateX(70deg) translateY(10px) scale(0.75); }
+    }
+
+    @keyframes tornadoVortexLiquid {
+      0%   { transform: rotate(0deg) scale(1.15); }
+      100% { transform: rotate(720deg) scale(1.15); }
+    }
+
+    @keyframes particleOrbit {
+      0%   { transform: rotate(0deg) translateX(var(--r)) scale(0.5); opacity: 0; }
+      25%  { opacity: 1; }
+      75%  { opacity: 0.9; }
+      100% { transform: rotate(360deg) translateX(calc(var(--r) * 0.45)) translateY(-28px) scale(1.2); opacity: 0; }
+    }
+
+    .orb-tornado-active {
+      animation: tornadoSway 0.55s ease-in-out infinite !important;
+    }
+
+    .tornado-layer {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .orb-tornado-active .tornado-layer,
+    .tornado-wrapper-active .tornado-layer {
+      opacity: 1;
+    }
+
+    .tornado-ring-1 {
+      border: 3px dashed rgba(0, 223, 216, 0.75);
+      box-shadow: 0 0 28px rgba(0, 223, 216, 0.55), inset 0 0 18px rgba(168, 85, 247, 0.5);
+      animation: tornadoFunnelOuter 0.65s linear infinite;
+    }
+    .tornado-ring-2 {
+      border: 3px solid transparent;
+      border-top-color: #f472b6;
+      border-right-color: #a855f7;
+      border-bottom-color: #22d3ee;
+      box-shadow: 0 0 24px rgba(244, 114, 182, 0.55);
+      animation: tornadoFunnelMid 0.48s linear infinite;
+    }
+    .tornado-ring-3 {
+      border: 2px solid transparent;
+      border-top-color: #fde047;
+      border-left-color: #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+      animation: tornadoFunnelInner 0.36s linear infinite;
+    }
+
+    .tornado-liquid-swirl {
+      background: conic-gradient(
+        from 0deg,
+        rgba(168, 85, 247, 0.0) 0deg,
+        rgba(34, 211, 238, 0.65) 55deg,
+        rgba(232, 121, 249, 0.75) 120deg,
+        rgba(15, 5, 40, 0.1) 180deg,
+        rgba(56, 189, 248, 0.7) 245deg,
+        rgba(244, 114, 182, 0.65) 310deg,
+        rgba(168, 85, 247, 0.0) 360deg
+      );
+      animation: tornadoVortexLiquid 0.7s linear infinite;
+    }
+
+    .tornado-particle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 9999px;
+      animation: particleOrbit var(--dur, 0.9s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+
+<body class="bg-[#090518] text-gray-100 min-h-screen select-none antialiased overflow-x-hidden selection:bg-fuchsia-500 selection:text-white flex flex-col justify-between relative">
+
+  <!-- Канвас для неонового конфетти -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[60] w-full h-full"></canvas>
+
+  <!-- Фоновая аура -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-purple-600/20 rounded-full blur-[130px]"></div>
+    <div class="absolute top-1/2 -right-40 w-96 h-96 bg-cyan-500/15 rounded-full blur-[140px]"></div>
+    <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-pink-600/15 rounded-full blur-[130px]"></div>
+  </div>
+
+  <!-- ======================================================================
+       ШАПКА ПРИЛОЖЕНИЯ
+       ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#0c0620]/85 backdrop-blur-md border-b border-purple-500/20 px-3 sm:px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <!-- Минималистичный логотип -->
+      <button id="logoBtn" title="На главную" aria-label="На главную" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600/35 via-fuchsia-500/30 to-cyan-400/35 p-[1.5px] shadow-[0_0_20px_rgba(168,85,247,0.45)] group-hover:scale-105 transition-transform">
+          <div class="w-full h-full bg-[#0d0622] rounded-[14.5px] flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="orbLogoGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#22D3EE"/>
+                  <stop offset="50%" stop-color="#A855F7"/>
+                  <stop offset="100%" stop-color="#F472B6"/>
+                </linearGradient>
+              </defs>
+              <circle cx="16" cy="16" r="12" stroke="url(#orbLogoGrad)" stroke-width="2.2"/>
+              <path d="M9.5 13.5C11.5 10.5 19.5 10 22 13.2C24.2 16 20 19.8 15.2 19.2C12 18.8 11.2 16.2 13.6 14.8C15.5 13.7 18.2 14.6 17.8 16.6" stroke="url(#orbLogoGrad)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="16" cy="16" r="1.6" fill="#FFFFFF"/>
+            </svg>
+          </div>
+        </div>
+        <span id="totalQuestsBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+          1500+
+        </span>
+      </button>
+
+      <!-- Панель действий -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- Кнопка активации датчика тряски телефона -->
+        <button id="shakePermBtn" title="Запуск тряской телефона" class="p-2 rounded-xl bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/25 text-purple-200 transition-all active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="10" height="16" x="7" y="4" rx="2"/><path d="M2 8v8"/><path d="M22 8v8"/><path d="M11 17h2"/></svg>
+        </button>
+
+        <!-- Кнопка звука -->
+        <button id="soundToggleBtn" title="Вкл/выкл звуки" class="p-2 rounded-xl bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/25 text-purple-200 transition-all active:scale-95"></button>
+
+        <!-- Кнопка каталога всех 1500+ квестов -->
+        <button id="catalogBtn" title="Каталог всех квестов" class="hidden md:flex items-center gap-1.5 bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/25 rounded-xl px-2.5 py-1.5 text-xs text-cyan-200 font-semibold transition-all active:scale-95">
+          <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>База</span>
+        </button>
+
+        <!-- Кнопка статистики и XP -->
+        <button id="statsBtn" title="Статистика и ранги" class="flex items-center gap-1.5 bg-purple-950/70 hover:bg-purple-900/70 border border-purple-500/35 rounded-xl px-2.5 py-1.5 text-xs text-amber-300 font-bold transition-all active:scale-95">
+          <svg class="w-4 h-4 text-amber-400 fill-amber-400" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <span id="headerXp">0 XP</span>
+          <span id="headerLevel" class="text-[10px] text-purple-300 font-medium hidden sm:inline">(Ур. 1)</span>
+        </button>
+
+        <!-- Переключатель вкладок Шар / Галерея -->
+        <div class="flex bg-[#140b2b] p-1 rounded-xl border border-purple-500/25 text-xs font-semibold">
+          <button id="tabBallBtn" class="flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-lg transition-all bg-purple-600 text-white shadow">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span class="hidden sm:inline">Шар</span>
+          </button>
+          <button id="tabGalleryBtn" class="flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-lg transition-all text-gray-400 hover:text-white relative">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <span>Галерея</span>
+            <span id="galleryDot" class="hidden w-2 h-2 rounded-full bg-cyan-400 absolute top-1 right-1"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       ОСНОВНОЙ КОНТЕНТ
+       ====================================================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 z-10 flex flex-col justify-center">
+
+    <!-- ВКЛАДКА 1: МАГИЧЕСКИЙ ШАР -->
+    <section id="viewBall" class="flex flex-col items-center w-full">
+
+      <!-- Баннер вызова от друга (#quest=...) -->
+      <div id="challengeBanner" class="hidden w-full max-w-xl mb-3 p-3 rounded-2xl bg-gradient-to-r from-fuchsia-600/25 via-purple-600/25 to-cyan-500/25 border border-fuchsia-400/50 shadow-[0_0_25px_rgba(232,121,249,0.28)] flex items-center justify-between gap-3 animate-fade-up">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🔥</span>
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-fuchsia-300">Тебе бросили вызов!</div>
+            <div class="text-[11px] text-purple-100/85">Друг поделился этим квестом — покажи, что лень тебе не ровня</div>
+          </div>
+        </div>
+        <button id="dismissChallengeBtn" class="text-xs text-purple-200 hover:text-white px-2 py-1 rounded-lg bg-purple-950/60">✕</button>
+      </div>
+
+      <!-- Ежедневный Эпик-Квест (2x XP) -->
+      <div id="dailyBanner" class="w-full max-w-xl mb-4 p-3 rounded-2xl bg-gradient-to-r from-amber-500/15 via-fuchsia-600/15 to-cyan-500/15 border border-amber-400/30 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center shrink-0 text-amber-300 font-black text-xs">
+            2×XP
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase font-extrabold tracking-wider text-amber-300 flex items-center gap-1">
+              <span>⚡ Квест дня</span>
+              <span id="dailyDoneTag" class="hidden px-1.5 py-0.2 rounded bg-emerald-500/25 text-emerald-300">ВЫПОЛНЕН</span>
+            </div>
+            <div id="dailyTitle" class="text-xs sm:text-sm font-bold text-white truncate">Загрузка квеста дня...</div>
+          </div>
+        </div>
+        <button id="takeDailyBtn" class="shrink-0 bg-amber-400 hover:bg-amber-300 text-[#120726] font-extrabold text-xs px-3 py-2 rounded-xl transition-all active:scale-95">
+          Взять
+        </button>
+      </div>
+
+      <!-- Выбор категории, поле настроения и быстрые чипы контекста -->
+      <div class="w-full max-w-xl mb-4 space-y-2.5">
+        <div class="flex items-center justify-between text-xs text-purple-300/85 px-1">
+          <span class="font-semibold flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg>
+            Выбери категорию:
+          </span>
+          <button id="catalogMobileBtn" class="text-[11px] text-cyan-300 hover:text-cyan-200 underline underline-offset-2 font-semibold">
+            База (<span id="inlineCount">1500+</span>) + свой квест
+          </button>
+        </div>
+
+        <!-- Пиллы категорий -->
+        <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs"></div>
+
+        <!-- Поле настроения / фильтра (vibeNote) с индикатором совпадений -->
+        <div class="relative flex items-center gap-2">
+          <div class="relative flex-1 flex items-center">
+            <input
+              id="vibeInput"
+              type="text"
+              placeholder="Настрой шар под себя (например: «чай», «рисунок», «5 минут»)..."
+              class="w-full bg-[#130a2b]/80 border border-purple-500/30 focus:border-cyan-400 rounded-xl pl-3.5 pr-8 py-2 text-xs sm:text-sm text-white placeholder-purple-300/45 focus:outline-none transition-colors"
+            />
+            <button id="clearVibeBtn" class="hidden absolute right-2 text-gray-400 hover:text-white text-xs p-1" title="Очистить">✕</button>
+          </div>
+          <span id="filterMatchBadge" class="shrink-0 text-[11px] font-bold px-2.5 py-2 rounded-xl bg-purple-950/70 border border-purple-500/30 text-cyan-300 whitespace-nowrap" title="Количество подходящих квестов">
+            1500+
+          </span>
+        </div>
+
+        <!-- Быстрые чипы контекста -->
+        <div id="contextChips" class="flex items-center gap-1.5 flex-wrap text-xs">
+          <button data-ctx="indoorOnly" class="px-2.5 py-1.5 rounded-xl font-semibold transition-all border bg-purple-950/35 border-purple-500/25 text-purple-200/85 hover:bg-purple-900/45">
+            🏠 Только дома
+          </button>
+          <button data-ctx="quickOnly" class="px-2.5 py-1.5 rounded-xl font-semibold transition-all border bg-purple-950/35 border-purple-500/25 text-purple-200/85 hover:bg-purple-900/45">
+            ⚡ До 5 мин
+          </button>
+          <button data-ctx="quietOnly" class="px-2.5 py-1.5 rounded-xl font-semibold transition-all border bg-purple-950/35 border-purple-500/25 text-purple-200/85 hover:bg-purple-900/45">
+            🌙 Тихий режим
+          </button>
+        </div>
+      </div>
+
+      <!-- ИНТЕРАКТИВНЫЙ МАГИЧЕСКИЙ ШАР С ТОРНАДО -->
+      <div class="flex flex-col items-center justify-center w-full max-w-xl mx-auto py-2">
+        <div id="tornadoWrapper" class="relative flex items-center justify-center my-2" style="perspective: 900px;">
+          <!-- Неоновая аура позади шара -->
+          <div id="orbAura" class="absolute -inset-10 bg-gradient-to-tr from-fuchsia-600/30 via-indigo-600/30 to-cyan-400/30 rounded-full blur-3xl transition-all duration-500 pointer-events-none opacity-65"></div>
+
+          <!-- ВНЕШНИЕ ВИХРЕВЫЕ КОЛЬЦА ТОРНАДО -->
+          <div class="tornado-layer absolute -inset-7 rounded-full tornado-ring-1"></div>
+          <div class="tornado-layer absolute -inset-3 rounded-full tornado-ring-2"></div>
+          <div class="tornado-layer absolute inset-2 rounded-full tornado-ring-3"></div>
+
+          <!-- Летающие частицы торнадо -->
+          <div id="tornadoParticles" class="tornado-layer absolute inset-0 pointer-events-none"></div>
+
+          <!-- САМ МАГИЧЕСКИЙ ШАР -->
+          <div
+            id="magicOrb"
+            title="Нажми или нажми Пробел, чтобы запустить торнадо судьбы!"
+            class="relative cursor-pointer group w-72 h-72 sm:w-80 sm:h-80 md:w-[22rem] md:h-[22rem] rounded-full bg-gradient-to-b from-[#1a1136] via-[#0d071f] to-[#04010a] shadow-[0_24px_65px_rgba(0,0,0,0.92),inset_0_4px_24px_rgba(255,255,255,0.2),inset_0_-18px_45px_rgba(120,40,200,0.4)] border border-purple-500/35 flex items-center justify-center select-none transition-transform active:scale-95 animate-orb-float"
+          >
+            <!-- Блики на стекле -->
+            <div class="absolute top-4 left-8 sm:top-6 sm:left-12 w-28 h-14 bg-gradient-to-b from-white/25 via-white/5 to-transparent rounded-full blur-[1px] -rotate-45 pointer-events-none"></div>
+            <div class="absolute bottom-5 right-10 w-16 h-8 bg-purple-400/20 rounded-full blur-md pointer-events-none"></div>
+
+            <!-- Внутренний портал шара -->
+            <div class="relative w-48 h-48 sm:w-56 sm:h-56 md:w-60 md:h-60 rounded-full bg-gradient-to-b from-[#090214] via-[#13062c] to-[#040108] border-2 border-indigo-500/45 shadow-[inset_0_0_38px_rgba(147,51,234,0.7),0_0_28px_rgba(79,70,229,0.45)] flex items-center justify-center p-4 text-center overflow-hidden">
+              <!-- Жидкий вихрь торнадо внутри портала -->
+              <div class="tornado-layer absolute -inset-4 rounded-full tornado-liquid-swirl blur-[2px]"></div>
+              <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(168,85,247,0.25),transparent_70%)] pointer-events-none"></div>
+
+              <!-- Динамическое содержимое внутри шара -->
+              <div id="orbInnerContent" class="relative z-10 w-full flex flex-col items-center justify-center"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Панель действий под шаром -->
+        <div id="questActionPanel" class="mt-6 flex flex-col items-center w-full"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: ГАЛЕРЕЯ ПОБЕД -->
+    <section id="viewGallery" class="hidden w-full max-w-4xl mx-auto py-2"></section>
+  </main>
+
+  <!-- ПОДВАЛ -->
+  <footer class="z-10 py-3 px-4 text-center border-t border-purple-500/15 text-[11px] text-gray-500">
+    <p>Нажми на шар, клавишу <kbd class="px-1.5 py-0.5 rounded bg-purple-950/70 border border-purple-500/30 text-purple-300">Пробел</kbd> или потряси телефон. Маленькое дело в реале сильнее тысячи свайпов! ✨</p>
+  </footer>
+
+  <!-- ВСПЛЫВАЮЩИЙ ТОСТ -->
+  <div id="toastContainer" class="fixed bottom-6 inset-x-0 z-50 flex justify-center px-4 pointer-events-none hidden">
+    <div id="toastBox" class="bg-[#1f1345]/95 backdrop-blur-md border border-cyan-400/50 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-[0_0_28px_rgba(6,182,212,0.45)] flex items-center gap-2 animate-fade-up">
+      <span id="toastText"></span>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЫЕ ОКНА -->
+  <div id="modalRoot"></div>
+
+  <script>
+    /* ============================================================================
+       1. КАТЕГОРИИ, ТИТУЛЫ, МИСТИЧЕСКИЕ ФРАЗЫ И УТИЛИТЫ
+       ============================================================================ */
+    const CATEGORY_LABELS = {
+      move:   { name: 'Движ & Спорт',   emoji: '🔥', color: 'from-amber-500 to-rose-500' },
+      create: { name: 'Творчество',     emoji: '🎨', color: 'from-purple-500 to-pink-500' },
+      cook:   { name: 'Кухня & Снеки',  emoji: '🍳', color: 'from-emerald-400 to-teal-500' },
+      social: { name: 'Люди & Мир',     emoji: '🤝', color: 'from-blue-400 to-indigo-600' },
+      mind:   { name: 'Перезагрузка',   emoji: '✨', color: 'from-cyan-400 to-blue-500' },
+      random: { name: 'Безумный рандом',emoji: '⚡', color: 'from-fuchsia-500 to-amber-400' },
+    };
+
+    const MYSTIC_PHRASES = [
+      'Торнадо сдувает прокрастинацию...',
+      'Вихрь судьбы ищет квест...',
+      'Диван теряет власть над тобой...',
+      'Дофаминовый циклон набирает силу...',
+      'Звёзды раскручивают энергию...',
+      'Скука улетает в стратосферу...',
+      'Шар выбирает из 1500+ миссий...',
+      'Космос требует ярких действий...',
+    ];
+
+    const LEVEL_TITLES = [
+      { minXp: 0,    title: 'Спящий Ленивец 🦥' },
+      { minXp: 120,  title: 'Искатель Искры ✨' },
+      { minXp: 300,  title: 'Убийца Прокрастинации ⚔️' },
+      { minXp: 600,  title: 'Генератор Дофамина ⚡' },
+      { minXp: 1000, title: 'Мастер АнтиСкуки 🔥' },
+      { minXp: 1600, title: 'Повелитель Реальности 👑' },
+      { minXp: 2500, title: 'Космический Сверхразум 🌌' },
+      { minXp: 4000, title: 'Легенда Торнадо 🌪️' },
+    ];
+
+    const VERDICTS = [
+      'Диван официально повержен! Дофамин зашкаливает 🚀',
+      'Мощнейший удар по скуке! Продолжай в том же ритме 🔥',
+      'Легендарно! Реальный мир только что стал круче экрана ⚡',
+      'Шар-Оракул аплодирует стоя — чистая победа над ленью! 🏆',
+      'Зачёт с плюсом! Твоя энергия зарядила даже космос 🌌',
+      'Красота! Одно маленькое действие, а вайб уже на высоте ✨',
+    ];
+
+    // Локальная дата устройства в формате YYYY-MM-DD (en-CA)
+    function getLocalDateStr(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      return d.toLocaleDateString('en-CA');
+    }
+
+    // Безопасное экранирование HTML
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Безопасное копирование в буфер (совместимо с iframe Google Sites)
+    async function copyTextSafe(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) return true;
+      } catch {}
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    /* ============================================================================
+       2. ИНТЕГРАЦИЯ TELEGRAM MINI APP (WebApp SDK)
+       ============================================================================ */
+    const TelegramBridge = {
+      BOT_USERNAME: 'antilazyball_bot',
+      tg: null,
+      isTelegram: false,
+
+      init() {
+        try {
+          const webApp = window.Telegram && window.Telegram.WebApp;
+          if (!webApp || !webApp.initData) return;
+
+          this.tg = webApp;
+          this.isTelegram = true;
+
+          webApp.ready();
+          webApp.expand();
+
+          if (typeof webApp.setHeaderColor === 'function') {
+            webApp.setHeaderColor('#090518');
+          }
+          if (typeof webApp.setBackgroundColor === 'function') {
+            webApp.setBackgroundColor('#090518');
+          }
+          if (typeof webApp.disableVerticalSwipes === 'function') {
+            webApp.disableVerticalSwipes();
+          }
+
+          if (webApp.BackButton && typeof webApp.BackButton.onClick === 'function') {
+            webApp.BackButton.onClick(() => {
+              const modalRoot = document.getElementById('modalRoot');
+              if (modalRoot && modalRoot.innerHTML) {
+                closeModal();
+              } else if (state.activeTab === 'gallery') {
+                state.activeTab = 'ball';
+                renderHeader();
+              }
+            });
+          }
+          this.syncBackButton();
+        } catch (e) {
+          console.warn('Telegram WebApp init skipped:', e);
+        }
+      },
+
+      syncBackButton() {
+        if (!this.isTelegram || !this.tg?.BackButton) return;
+        const modalOpen = Boolean(document.getElementById('modalRoot')?.innerHTML);
+        if (modalOpen || state.activeTab === 'gallery') {
+          this.tg.BackButton.show();
+        } else {
+          this.tg.BackButton.hide();
+        }
+      },
+
+      haptic(type = 'light') {
+        if (!this.isTelegram || !this.tg?.HapticFeedback) return;
+        try {
+          if (type === 'success') {
+            this.tg.HapticFeedback.notificationOccurred('success');
+          } else if (type === 'select') {
+            this.tg.HapticFeedback.selectionChanged();
+          } else if (type === 'medium') {
+            this.tg.HapticFeedback.impactOccurred('medium');
+          } else {
+            this.tg.HapticFeedback.impactOccurred('light');
+          }
+        } catch {}
+      },
+
+      getStartParam() {
+        try {
+          if (this.tg?.initDataUnsafe?.start_param) {
+            return String(this.tg.initDataUnsafe.start_param);
+          }
+          const params = new URLSearchParams(window.location.search);
+          return params.get('tgWebAppStartParam') || '';
+        } catch {
+          return '';
+        }
+      },
+
+      async shareQuest(quest) {
+        if (this.isTelegram && typeof this.tg?.openTelegramLink === 'function') {
+          const safeId = String(quest.id).replace(/[^A-Za-z0-9_-]/g, '');
+          const tgAppUrl = `https://t.me/${this.BOT_USERNAME}?startapp=quest_${safeId}`;
+          const shareText = `🔥 Бросаю тебе АнтиЛень-вызов: «${quest.title}» (+${quest.xp} XP)! Сможешь выполнить?`;
+          const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(tgAppUrl)}&text=${encodeURIComponent(shareText)}`;
+          this.tg.openTelegramLink(shareUrl);
+          return;
+        }
+        const baseUrl = window.location.href.split('#')[0];
+        const shareUrl = `${baseUrl}#quest=${encodeURIComponent(quest.id)}`;
+        const copied = await copyTextSafe(shareUrl);
+        if (copied) {
+          showToast('Ссылка на вызов скопирована! Отправь её другу 🤝');
+        } else {
+          showToast(`Скопируй вручную: #quest=${quest.id}`);
+        }
+      },
+    };
+
+    /* ============================================================================
+       3. ЗВУКИ (WEB AUDIO API) И КОНФЕТТИ
+       ============================================================================ */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+
+      getCtx() {
+        if (!this.enabled) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch {
+          return null;
+        }
+      },
+
+      playTornado() {
+        const ctx = this.getCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const dur = 1.25;
+          const bufferSize = ctx.sampleRate * dur;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * 0.35;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(180, now);
+          filter.frequency.exponentialRampToValueAtTime(1200, now + 0.7);
+          filter.frequency.exponentialRampToValueAtTime(260, now + dur);
+          filter.Q.value = 2.6;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.45);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start(now);
+          noise.stop(now + dur);
+        } catch {}
+      },
+
+      playReveal() {
+        const ctx = this.getCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.055);
+            gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.055 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.055);
+            osc.stop(now + idx * 0.055 + 0.3);
+          });
+        } catch {}
+      },
+
+      playVictory() {
+        const ctx = this.getCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.linearRampToValueAtTime(0.15, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.48);
+          });
+        } catch {}
+      },
+    };
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#22d3ee', '#e879f9', '#a855f7', '#fbbf24', '#34d399', '#f472b6'];
+      const pieces = Array.from({ length: 95 }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.35 + (Math.random() - 0.5) * 60,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -Math.random() * 13 - 4,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1,
+      }));
+
+      let frames = 0;
+      function tick() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.36;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          p.life -= 0.011;
+          if (p.life > 0 && p.y < canvas.height + 40) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+        }
+        if (alive && frames < 140) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* ============================================================================
+       4. ГЕНЕРАТОР БАЗЫ НА 1500+ УНИКАЛЬНЫХ БЕЗОПАСНЫХ КВЕСТОВ
+          (без опасных действий с открытым окном/балконом; с baseKey, indoor, quiet)
+       ============================================================================ */
+    function buildFullQuestDatabase() {
+      const quests = [];
+      let seq = 1;
+
+      // Ручная коллекция флагманских квестов
+      const curated = [
+        {
+          id: 'cur-1', baseKey: 'walk-clouds', category: 'move',
+          title: 'Охота на облака или необычный закат',
+          description: 'Выйди на улицу на 10 минут, вдохни свежий воздух и поймай в кадр самое эпичное облако, дерево или закат.',
+          durationMinutes: 12, xp: 60, difficulty: 'легко', indoor: false, quiet: true,
+          photoPrompt: 'Фотография неба, улицы или деревьев, сделанная тобой',
+        },
+        {
+          id: 'cur-2', baseKey: 'epic-toast', category: 'cook',
+          title: 'Шедевр из тоста или бутерброд-монстр',
+          description: 'Собери самый креативный перекус из того, что есть в холодильнике: выложи рожицу из овощей или придумай секретный соус.',
+          durationMinutes: 10, xp: 55, difficulty: 'легко', indoor: true, quiet: true,
+          photoPrompt: 'Твой кулинарный шедевр на тарелке',
+        },
+        {
+          id: 'cur-3', baseKey: 'doodle-cat', category: 'create',
+          title: 'Быстрый скетч: Кот в космосе',
+          description: 'Возьми любой листок и ручку. Нарисуй за 3 минуты кота в космическом скафандре или смешного пришельца. Важен вайб!',
+          durationMinutes: 5, xp: 45, difficulty: 'легко', indoor: true, quiet: true,
+          photoPrompt: 'Фото твоего рисунка на бумаге',
+        },
+        {
+          id: 'cur-4', baseKey: 'plank-dopamine', category: 'move',
+          title: 'Планка против залипания',
+          description: 'Встань в планку на 45–60 секунд или сделай 25 приседаний в удобном темпе. Дофамин мгновенно вернётся в тело!',
+          durationMinutes: 4, xp: 55, difficulty: 'средне', indoor: true, quiet: true,
+          photoPrompt: 'Кроссовки/носки на коврике или селфи победителя',
+        },
+        {
+          id: 'cur-5', baseKey: 'clean-zone', category: 'mind',
+          title: 'Аннигиляция бардака за 7 минут',
+          description: 'Выбери один участок: рабочий стол, полку или тумбочку. Запусти таймер на 7 минут и наведи идеальный космический порядок.',
+          durationMinutes: 7, xp: 70, difficulty: 'легко', indoor: true, quiet: true,
+          photoPrompt: 'Чистый и сияющий стол или уголок комнаты',
+        },
+        {
+          id: 'cur-6', baseKey: 'tea-ceremony', category: 'cook',
+          title: 'Эстетичный чайный бармен',
+          description: 'Завари чай или какао с корицей, лимоном, ягодами или мятой. Подай напиток себе так, будто ты в уютной кофейне.',
+          durationMinutes: 8, xp: 45, difficulty: 'легко', indoor: true, quiet: true,
+          photoPrompt: 'Уютная кружка с напитком',
+        },
+        {
+          id: 'cur-7', baseKey: 'origami-plane', category: 'create',
+          title: 'Сверхзвуковой бумажный самолёт',
+          description: 'Сложи лучший бумажный самолётик в своей жизни, напиши на крыле цель на неделю и запусти его по комнате!',
+          durationMinutes: 5, xp: 50, difficulty: 'легко', indoor: true, quiet: true,
+          photoPrompt: 'Твой бумажный истребитель на фоне комнаты',
+        },
+        {
+          id: 'cur-8', baseKey: 'water-recharge', category: 'mind',
+          title: 'Водный залп бодрости',
+          description: 'Организм ленится, когда обезвожен! Налей большой стакан прохладной воды с лимоном или мятой и выпей не спеша.',
+          durationMinutes: 3, xp: 35, difficulty: 'легко', indoor: true, quiet: true,
+          photoPrompt: 'Стакан воды на столе',
+        },
+        {
+          id: 'cur-9', baseKey: 'nice-message', category: 'social',
+          title: 'Неожиданный респект другу',
+          description: 'Напиши другу, с которым давно не общался, тёплое сообщение со смешным мемом или просто спроси, как его дела.',
+          durationMinutes: 4, xp: 50, difficulty: 'легко', indoor: true, quiet: true,
+          photoPrompt: 'Скриншот отправленного тёплого сообщения (или крутой жест в камеру)',
+        },
+        {
+          id: 'cur-10', baseKey: 'stretch-groove', category: 'move',
+          title: 'Танец одного трека',
+          description: 'Вруби любимый качающий трек в наушниках и просто свободно подвигайся по комнате 3 минуты. Разгони кровь!',
+          durationMinutes: 4, xp: 60, difficulty: 'средне', indoor: true, quiet: false,
+          photoPrompt: 'Селфи в наушниках или фото плеера',
+        },
+      ];
+      quests.push(...curated);
+
+      // Матричная генерация по 6 категориям (17 действий × 15 модификаторов = 255 на категорию => 1530 + 10 = 1540 уникальных квестов)
+      const schemas = {
+        move: {
+          actions: [
+            { key: 'squats', title: '20 чётких приседаний', desc: 'Сделай 20 ровных приседаний с прямой спиной.', dur: 4, xp: 50, indoor: true, quiet: true, photo: 'Селфи после разминки или кроссовки на полу' },
+            { key: 'plank', title: 'Планка 45 секунд', desc: 'Встань в планку на локтях и держи ровную линию корпуса.', dur: 3, xp: 55, indoor: true, quiet: true, photo: 'Коврик или таймер после планки' },
+            { key: 'pushups', title: '12 отжиманий (можно с колен)', desc: 'Выполни 12 спокойных отжиманий в своём темпе.', dur: 4, xp: 60, indoor: true, quiet: true, photo: 'Кулак победителя на фоне пола' },
+            { key: 'neck-stretch', title: 'Разминка шеи и плеч', desc: 'Медленно разомни шею, покрути плечами и раскрой грудную клетку.', dur: 4, xp: 40, indoor: true, quiet: true, photo: 'Улыбающееся селфи с ровной осанкой' },
+            { key: 'calf-raises', title: '35 подъёмов на носки', desc: 'Поднимись на носки 35 раз, удерживая баланс.', dur: 3, xp: 45, indoor: true, quiet: true, photo: 'Твои носки/кроссовки крупным планом' },
+            { key: 'wall-sit', title: 'Стульчик у стены 45 сек', desc: 'Прижми спину к стене и сядь под углом 90° на 45 секунд.', dur: 3, xp: 60, indoor: true, quiet: true, photo: 'Стена, у которой ты держал стульчик' },
+            { key: 'yoga-cat', title: 'Поза кошки-коровы для спины', desc: 'Сделай 15 плавных прогибов и округлений спины на коврике.', dur: 5, xp: 45, indoor: true, quiet: true, photo: 'Уголок, где прошла мини-йога' },
+            { key: 'lunges', title: '16 выпадов вперёд', desc: 'Сделай по 8 аккуратных выпадов на каждую ногу.', dur: 5, xp: 55, indoor: true, quiet: true, photo: 'Спортивный жест V в камеру' },
+            { key: 'balance-tree', title: 'Баланс на одной ноге', desc: 'Простой по 40 секунд на каждой ноге, глядя в одну точку.', dur: 3, xp: 45, indoor: true, quiet: true, photo: 'Селфи или точка фокуса в комнате' },
+            { key: 'shadow-box', title: 'Бой с тенью 2 минуты', desc: 'Поработай руками в воздухе 2 минуты, разгоняя сонную энергию.', dur: 4, xp: 60, indoor: true, quiet: false, photo: 'Боевая стойка или сжатый кулак' },
+            { key: 'jumping-jacks', title: '30 прыжков Джампинг Джек', desc: 'Сделай 30 бодрых прыжков с хлопками над головой.', dur: 3, xp: 55, indoor: true, quiet: false, photo: 'Бодрое селфи после прыжков' },
+            { key: 'wrist-warmup', title: 'Гимнастика для кистей и пальцев', desc: 'Разомни запястья и пальцы после клавиатуры и телефона.', dur: 3, xp: 35, indoor: true, quiet: true, photo: 'Твоя ладонь в кадре' },
+            { key: 'walk-yard', title: 'Бодрая прогулка вокруг дома', desc: 'Выйди на улицу и пройдись быстрым шагом 10 минут без залипания в ленту.', dur: 12, xp: 75, difficulty: 'средне', indoor: false, quiet: true, photo: 'Фото интересной детали на улице' },
+            { key: 'steps-sprint', title: '500 шагов по дому или двору', desc: 'Набери 500 активных шагов, пока слушаешь любимый трек.', dur: 7, xp: 55, indoor: false, quiet: true, photo: 'Шагомер или твои кроссовки' },
+            { key: 'core-bicycle', title: 'Упражнение «Велосипед» 30 раз', desc: 'Лёжа на спине сделай 30 плавных скручиваний на пресс.', dur: 4, xp: 60, indoor: true, quiet: true, photo: 'Коврик или плед после подхода' },
+            { key: 'shoulder-opener', title: 'Растяжка с полотенцем', desc: 'Возьми полотенце двумя руками и плавно заведи за спину 12 раз.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Полотенце-тренажёр в кадре' },
+            { key: 'dance-freestyle', title: 'Фристайл-танец 1 трек', desc: 'Включи бодрый трек и подвигайся так, как давно хотелось.', dur: 4, xp: 60, indoor: true, quiet: false, photo: 'Наушники или плеер с треком' },
+          ],
+          mods: [
+            { tag: 'под бодрый трек', extra: 'Включи любимую энергичную песню на фоне.', dxp: 10, ddur: 1, quiet: false },
+            { tag: 'в полной тишине', extra: 'Слушай только своё дыхание и ритм тела.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'в стиле супергероя', extra: 'В конце замри в пафосной позе героя на 5 секунд!', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'с глубоким дыханием', extra: 'Контролируй ровный вдох носом и выдох ртом.', dxp: 5, ddur: 1, quiet: true },
+            { tag: 'на точность техники', extra: 'Делай медленно, но максимально красиво и чисто.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'в два мини-подхода', extra: 'Разбей задание на два подхода с паузой 20 секунд.', dxp: 10, ddur: 2, quiet: true },
+            { tag: 'после стакана воды', extra: 'Сначала сделай 5 глотков воды, затем начинай.', dxp: 5, ddur: 1, quiet: true },
+            { tag: 'с улыбкой до ушей', extra: 'Улыбайся весь подход — мозг получит двойной дофамин.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'под таймер-вызов', extra: 'Включи встроенный таймер и не сдавайся до сигнала!', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'босиком на коврике', extra: 'Почувствуй устойчивую опору стопами.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'в режиме ниндзя', extra: 'Двигайся абсолютно бесшумно и мягко.', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'с растяжкой в финале', extra: 'В конце потянись вверх, как кот после сна.', dxp: 5, ddur: 1, quiet: true },
+            { tag: 'в самом светлом месте', extra: 'Перейди в самую светлую часть комнаты или на улицу.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'как утренняя зарядка', extra: 'Представь, что день только начинается и сил море.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'с апгрейдом +20%', extra: 'Добавь в конце ещё чуть-чуть сверх плана!', dxp: 15, ddur: 2, quiet: true },
+          ],
+        },
+
+        create: {
+          actions: [
+            { key: 'draw-creature', title: 'Нарисуй вымышленного зверька', desc: 'Придумай и набросай на бумаге милого или странного монстрика.', dur: 6, xp: 50, indoor: true, quiet: true, photo: 'Фото твоего рисунка' },
+            { key: 'origami-craft', title: 'Сложи мини-оригами', desc: 'Сделай кораблик, журавлика, лягушку или звезду из любого листка.', dur: 6, xp: 55, indoor: true, quiet: true, photo: 'Готовая бумажная фигурка' },
+            { key: 'macro-photo', title: 'Эстетичный макро-кадр', desc: 'Найди дома предмет с крутой текстурой и сними его максимально художественно.', dur: 5, xp: 50, indoor: true, quiet: true, photo: 'Твой арт-снимок' },
+            { key: 'comic-3', title: 'Комикс из 3 кадров', desc: 'Нарисуй мини-комикс из трёх квадратов про борьбу с ленью.', dur: 8, xp: 65, indoor: true, quiet: true, photo: 'Твой комикс на листке' },
+            { key: 'haiku-poem', title: 'Сочини хайку дня', desc: 'Напиши короткое стихотворение (3 строчки) про своё настроение прямо сейчас.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Записка с твоим хайку' },
+            { key: 'logo-design', title: 'Придумай свой личный логотип', desc: 'Набросай эмблему из своих инициалов или любимого символа.', dur: 7, xp: 60, indoor: true, quiet: true, photo: 'Эскиз логотипа' },
+            { key: 'color-hunt', title: 'Коллекция одного цвета', desc: 'Собери на столе 5 разных предметов одного цвета в красивую композицию.', dur: 5, xp: 50, indoor: true, quiet: true, photo: 'Твоя цветовая раскладка' },
+            { key: 'non-dom-draw', title: 'Рисунок неведущей рукой', desc: 'Нарисуй дом, кота или портрет друга другой рукой — выйдет смешно!', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Шедевр неведущей рукой' },
+            { key: 'bookmark-diy', title: 'Сделай авторскую закладку', desc: 'Вырежи полоску бумаги и распиши её узорами для любимой книги.', dur: 8, xp: 55, indoor: true, quiet: true, photo: 'Готовая закладка' },
+            { key: 'shadow-art', title: 'Театр теней на стене', desc: 'Посвети фонариком и сделай красивую тень животного или силуэта.', dur: 5, xp: 50, indoor: true, quiet: true, photo: 'Фото тени на стене' },
+            { key: 'playlist-cover', title: 'Обложка для своего плейлиста', desc: 'Нарисуй или сфотографируй квадратную обложку для альбома твоей жизни.', dur: 7, xp: 60, indoor: true, quiet: true, photo: 'Твоя обложка' },
+            { key: 'doodle-pattern', title: 'Антистресс-узор зентангл', desc: 'Заполни небольшой квадрат на бумаге бесконечными геометрическими линиями.', dur: 6, xp: 50, indoor: true, quiet: true, photo: 'Готовый узор на бумаге' },
+            { key: 'mini-story', title: 'История в 4 предложения', desc: 'Придумай микро-фантастику о предмете, который лежит перед тобой.', dur: 5, xp: 50, indoor: true, quiet: true, photo: 'Листок с историей и предметом' },
+            { key: 'paper-tower', title: 'Башня из подручных вещей', desc: 'Построй самую высокую устойчивую башню из книг, стаканов или карандашей.', dur: 6, xp: 55, indoor: true, quiet: true, photo: 'Твоя архитектурная башня' },
+            { key: 'lettering-word', title: 'Красивый леттеринг одного слова', desc: 'Напиши слово «ЭНЕРГИЯ» или «МЕЧТА» объёмными буквами.', dur: 6, xp: 50, indoor: true, quiet: true, photo: 'Твоя надпись на бумаге' },
+            { key: 'meme-sketch', title: 'Нарисуй мем про сегодня', desc: 'Сделай быстрый смешной рисунок о том, как проходит твой день.', dur: 5, xp: 50, indoor: true, quiet: true, photo: 'Твой авторский мем' },
+            { key: 'street-geometry', title: 'Фотоохота за геометрией', desc: 'Выйди во двор или пройдись по дому и сними кадр с крутыми линиями и светом.', dur: 8, xp: 60, indoor: false, quiet: true, photo: 'Твой геометрический кадр' },
+          ],
+          mods: [
+            { tag: 'за 3 минуты на скорость', extra: 'Не думай о перфекционизме — просто твори на таймер!', dxp: 10, ddur: -1, quiet: true },
+            { tag: 'в неоновом стиле', extra: 'Добавь контрастные линии или яркий акцент.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'одной непрерывной линией', extra: 'Постарайся не отрывать ручку от бумаги (или сделать всё одним дублем).', dxp: 15, ddur: 0, quiet: true },
+            { tag: 'в стиле минимализм', extra: 'Минимум деталей — максимум смысла и чистоты.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'в космической тематике', extra: 'Добавь звёзды, планеты, ракету или комету.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'с секретной пасхалкой', extra: 'Спрячь маленькую деталь, которую заметит только внимательный.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'под спокойный lo-fi', extra: 'Включи мягкий фоновый бит в наушниках.', dxp: 5, ddur: 1, quiet: true },
+            { tag: 'только ручкой или карандашом', extra: 'Используй самый простой инструмент под рукой.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'в мультяшном стиле', extra: 'Сделай всё максимально добрым и забавным.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'с подписью автора', extra: 'Поставь свою фирменную подпись и сегодняшнюю дату.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'в ретро-эстетике', extra: 'Представь, что это арт из 90-х или старого комикса.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'из 3 случайных элементов', extra: 'Оглянись вокруг и вплети в работу три первые попавшиеся детали.', dxp: 15, ddur: 2, quiet: true },
+            { tag: 'в подарок будущему себе', extra: 'Сохрани результат как маленькую капсулу времени.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'с необычным ракурсом', extra: 'Посмотри на задачу с нестандартной стороны.', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'в киберпанк-вайбе', extra: 'Добавь футуристичных штрихов или технологий.', dxp: 10, ddur: 1, quiet: true },
+          ],
+        },
+
+        cook: {
+          actions: [
+            { key: 'craft-tea', title: 'Авторский чай с добавкой', desc: 'Завари чай и добавь лимон, мяту, корицу, мёд или ягоду.', dur: 6, xp: 45, indoor: true, quiet: true, photo: 'Твоя чашка чая' },
+            { key: 'vitamin-water', title: 'Детокс-вода как в спа', desc: 'Налей стакан воды с долькой лимона, огурца или яблока.', dur: 3, xp: 35, indoor: true, quiet: true, photo: 'Красивый стакан воды' },
+            { key: 'monster-toast', title: 'Креативный бутерброд', desc: 'Сделай хрустящий тост или бутерброд и выложи начинку со вкусом.', dur: 7, xp: 55, indoor: true, quiet: true, photo: 'Твой бутерброд на тарелке' },
+            { key: 'fruit-plate', title: 'Фруктовая тарелка-арт', desc: 'Нарежь яблоко, банан или цитрус и красиво разложи на тарелке.', dur: 5, xp: 50, indoor: true, quiet: true, photo: 'Эстетичная фруктовая нарезка' },
+            { key: 'cocoa-mug', title: 'Уютное какао или тёплое молоко', desc: 'Приготовь тёплый напиток с щепоткой корицы или ванили.', dur: 6, xp: 50, indoor: true, quiet: true, photo: 'Кружка тёплого напитка' },
+            { key: 'yogurt-bowl', title: 'Йогурт-боул с топпингом', desc: 'Смешай йогурт или творог с орехами, хлопьями, мёдом или фруктами.', dur: 5, xp: 50, indoor: true, quiet: true, photo: 'Готовый боул в пиале' },
+            { key: 'mini-salad', title: 'Хрустящий мини-салат', desc: 'Нарежь 2–3 свежих овоща, сбрызни маслом и слегка посоли.', dur: 8, xp: 60, indoor: true, quiet: true, photo: 'Свежий салат в миске' },
+            { key: 'egg-chef', title: 'Яичница или омлет шефа', desc: 'Приготовь аккуратную яичницу или скрэмбл с зеленью или сыром.', dur: 9, xp: 65, indoor: true, quiet: true, photo: 'Твой горячий завтрак/перекус' },
+            { key: 'lemonade-home', title: 'Домашний цитрусовый лимонад', desc: 'Смешай воду, сок лимона или апельсина и каплю мёда.', dur: 5, xp: 50, indoor: true, quiet: true, photo: 'Стакан домашнего лимонада' },
+            { key: 'cheese-snack', title: 'Сырная мини-тарелка', desc: 'Нарежь сыр кубиками, добавь крекер, орешек или дольку фрукта.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Твоя сырная тарелка' },
+            { key: 'oatmeal-cup', title: 'Быстрая овсянка с фишкой', desc: 'Приготовь порцию овсянки и укрась её сверху как в кафе.', dur: 7, xp: 55, indoor: true, quiet: true, photo: 'Украшенная тарелка каши' },
+            { key: 'secret-sauce', title: 'Собери авторский соус', desc: 'Смешай сметану или йогурт с зеленью, щепоткой паприки и чеснока.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Пиала с твоим соусом' },
+            { key: 'iced-drink', title: 'Освежающий напиток со льдом', desc: 'Приготовь холодный чай, кофе или сок со льдом в красивом стакане.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Бокал с холодным напитком' },
+            { key: 'veggie-sticks', title: 'Хрустящие овощные палочки', desc: 'Нарежь морковку, огурец или перец аккуратными палочками.', dur: 5, xp: 45, indoor: true, quiet: true, photo: 'Овощные палочки в стакане/тарелке' },
+            { key: 'sweet-banana', title: 'Десерт из банана', desc: 'Нарежь банан кружочками, посыпь какао, корицей или орешками.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Твой быстрый десерт' },
+            { key: 'kitchen-tidy', title: 'Мини-ритуал шефа на кухне', desc: 'Помой 3 кружки или протри столешницу, чтобы кухня засияла.', dur: 5, xp: 55, indoor: true, quiet: true, photo: 'Чистая кухонная поверхность' },
+            { key: 'pita-roll', title: 'Ролл в лаваше или блине', desc: 'Заверни любимую начинку в лаваш или тортилью для сытного перекуса.', dur: 7, xp: 60, indoor: true, quiet: true, photo: 'Твой аппетитный ролл' },
+          ],
+          mods: [
+            { tag: 'с ресторанной подачей', extra: 'Выложи всё на самую красивую тарелку, как в мишленовском кафе.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'без телефона во время еды', extra: 'Насладись вкусом спокойно, отложив экран на 5 минут.', dxp: 10, ddur: 2, quiet: true },
+            { tag: 'с щепоткой специй', extra: 'Добавь любимую пряность для аромата.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'в любимой кружке/посуде', extra: 'Достань ту самую посуду, которая поднимает настроение.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'с идеальной уборкой после', extra: 'Сразу сполосни нож и доску — будешь гордиться собой.', dxp: 15, ddur: 2, quiet: true },
+            { tag: 'на скорость за 5 минут', extra: 'Сработай чётко, как повар на шоу.', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'с контрастным вкусом', extra: 'Соедини сладкое со свежим или хрустящее с нежным.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'в эстетике фуд-блогера', extra: 'Поймай красивый свет для финального фото-пруфа.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'с запасом витаминов', extra: 'Добавь хоть немного свежего фрукта, ягоды или зелени.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'с салфеткой и уютом', extra: 'Сервируй место так, чтобы захотелось улыбнуться.', dxp: 5, ddur: 1, quiet: true },
+            { tag: 'по новому микро-рецепту', extra: 'Попробуй сочетание, которое давно не делал.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'для подзарядки мозга', extra: 'Сделай порцию лёгкой, чтобы появилась бодрость, а не сонливость.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'с угощением для близких', extra: 'Если кто-то дома — предложи кусочек или кружку!', dxp: 15, ddur: 2, quiet: true },
+            { tag: 'под уютный трек', extra: 'Включи мягкую музыку, пока готовишь.', dxp: 5, ddur: 0, quiet: false },
+            { tag: 'с оценкой от 1 до 10', extra: 'Попробуй и поставь своему блюду честную оценку в комментарии.', dxp: 5, ddur: 0, quiet: true },
+          ],
+        },
+
+        social: {
+          actions: [
+            { key: 'warm-msg', title: 'Тёплое сообщение другу', desc: 'Напиши человеку, с которым давно не болтал, искреннее «привет, как ты?».', dur: 4, xp: 50, indoor: true, quiet: true, photo: 'Скриншот чата или жест «лайк»' },
+            { key: 'meme-drop', title: 'Отправь идеальный мем', desc: 'Найди смешной добрый мем и скинь тому, кому он точно поднимет настроение.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Скриншот отправки или улыбка' },
+            { key: 'family-thanks', title: 'Скажи «спасибо» близкому', desc: 'Поблагодари маму, папу, брата, сестру или друга за конкретную мелочь.', dur: 3, xp: 55, indoor: true, quiet: true, photo: 'Сердечко руками в кадре' },
+            { key: 'compliment', title: 'Искренний комплимент', desc: 'Сделай кому-то неожиданный, но честный комплимент в чате или вживую.', dur: 3, xp: 55, indoor: true, quiet: true, photo: 'Улыбка или милый символ на бумаге' },
+            { key: 'track-share', title: 'Поделись крутым треком', desc: 'Скинь другу песню, которая сейчас тебя качает, и спроси его оценку.', dur: 3, xp: 45, indoor: true, quiet: true, photo: 'Скриншот трека или наушники' },
+            { key: 'pet-care', title: 'Минутка заботы о питомце или растении', desc: 'Погладь кота/собаку или проверь, не пора ли полить домашний цветок.', dur: 4, xp: 50, indoor: true, quiet: true, photo: 'Питомец или зелёное растение' },
+            { key: 'voice-hi', title: 'Короткое голосовое с позитивом', desc: 'Запиши другу 15-секундное бодрое голосовое с пожеланием классного дня.', dur: 3, xp: 50, indoor: true, quiet: false, photo: 'Знак мира ✌️ в камеру' },
+            { key: 'recommend-movie', title: 'Посоветуй фильм или сериал', desc: 'Напиши другу название кино или аниме, которое точно стоит глянуть.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Твоя заметка с рекомендацией' },
+            { key: 'plan-meetup', title: 'Предложи идею встречи', desc: 'Напиши другу: «Давай на днях прогуляемся или поиграем вместе?»', dur: 4, xp: 60, indoor: true, quiet: true, photo: 'Крутой жест готовности' },
+            { key: 'sticky-note', title: 'Оставь добрую записку дома', desc: 'Напиши на стикере «Ты молодец!» и приклей на холодильник или зеркало.', dur: 4, xp: 50, indoor: true, quiet: true, photo: 'Фото доброй записки' },
+            { key: 'old-photo', title: 'Найди смешное старое фото', desc: 'Откопай в галерее тёплый кадр с другом и отправь с подписью «Помнишь?».', dur: 5, xp: 55, indoor: true, quiet: true, photo: 'Улыбка победителя' },
+            { key: 'help-home', title: 'Маленькая помощь по дому', desc: 'Сделай одно полезное дело без напоминаний: разбери пакет, вынеси мусор или протри стол.', dur: 6, xp: 65, indoor: true, quiet: true, photo: 'Результат твоей помощи' },
+            { key: 'ask-advice', title: 'Спроси мнение друга', desc: 'Задай другу интересный вопрос: какую книгу, игру или трек он советует?', dur: 3, xp: 45, indoor: true, quiet: true, photo: 'Любимая кружка или блокнот' },
+            { key: 'kind-comment', title: 'Добрый комментарий автору', desc: 'Оставь искренний поддерживающий коммент маленькому художнику или музыканту.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Жест 👍 в камеру' },
+            { key: 'greeting-walk', title: 'Улыбнись прохожим на прогулке', desc: 'Выйди на 10 минут на улицу и вежливо поздоровайся с соседом или продавцом.', dur: 10, xp: 65, indoor: false, quiet: true, photo: 'Фото улицы или неба' },
+            { key: 'share-quest', title: 'Брось другу вызов из Шара', desc: 'Отправь другу любой квест и посмотри, решится ли он его выполнить!', dur: 3, xp: 50, indoor: true, quiet: true, photo: 'Экран или жест вызова' },
+            { key: 'gratitude-list', title: '3 человека, которым ты рад', desc: 'Напиши на бумаге 3 имени людей, делающих твою жизнь лучше.', dur: 4, xp: 50, indoor: true, quiet: true, photo: 'Листок со списком благодарности' },
+          ],
+          mods: [
+            { tag: 'с ярким эмодзи', extra: 'Добавь смешной или тёплый эмодзи, чтобы передать вайб.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'без ожидания ответа', extra: 'Просто отдай немного тепла в мир — без давления.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'за 2 минуты прямо сейчас', extra: 'Не откладывай на вечер — сделай в ближайшие 120 секунд.', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'с лёгким юмором', extra: 'Добавь добрую шутку, чтобы точно вызвать улыбку.', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'максимально искренне', extra: 'Скажи или напиши то, что действительно чувствуешь.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'человеку не из топ-3 чатов', extra: 'Выбери кого-то, кому давно не писал.', dxp: 15, ddur: 1, quiet: true },
+            { tag: 'с пожеланием на неделю', extra: 'Добавь короткое классное пожелание.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'в стиле «секретного агента добра»', extra: 'Сделай это неожиданно, чтобы приятно удивить.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'со смайликом от руки', extra: 'Нарисуй маленький смайл рядом на бумаге или в кадре.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'после глубокого вдоха', extra: 'Настройся на спокойный и дружелюбный лад.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'с вопросом «что нового?»', extra: 'Покажи живой интерес к делам собеседника.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'как маленький праздник', extra: 'Преврати обычный момент в тёплую историю.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'в два касания', extra: 'Сделай всё легко и непринуждённо.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'с обменом энергией', extra: 'Почувствуй, как поднимается и твоё собственное настроение.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'и запиши эмоцию', extra: 'Добавь в комментарий, как отреагировал человек (или ты сам).', dxp: 10, ddur: 1, quiet: true },
+          ],
+        },
+
+        mind: {
+          actions: [
+            { key: 'box-breathing', title: 'Квадратное дыхание 4-4-4-4', desc: 'Вдох 4 сек, пауза 4 сек, выдох 4 сек, пауза 4 сек — повтори 6 циклов.', dur: 3, xp: 45, indoor: true, quiet: true, photo: 'Спокойный уголок твоей комнаты' },
+            { key: 'desk-reset', title: 'Перезагрузка рабочего стола', desc: 'Убери лишние фантики, кружки и провода с одного стола за 5 минут.', dur: 5, xp: 60, indoor: true, quiet: true, photo: 'Чистый рабочий стол' },
+            { key: 'brain-dump', title: 'Выгрузка мыслей на бумагу', desc: 'Выпиши на листок всё, что крутится в голове, чтобы освободить оперативку.', dur: 5, xp: 55, indoor: true, quiet: true, photo: 'Твой листок с заметками' },
+            { key: 'read-pages', title: 'Прочитай 5 страниц книги', desc: 'Открой любую бумажную или электронную книгу и прочти 5 страниц без отвлечений.', dur: 8, xp: 60, indoor: true, quiet: true, photo: 'Открытая книга' },
+            { key: 'digital-detox', title: '10 минут без соцсетей', desc: 'Положи телефон экраном вниз и просто побудь наедине со своими мыслями.', dur: 10, xp: 70, indoor: true, quiet: true, photo: 'Таймер или уютный уголок отдыха' },
+            { key: 'eyes-gym', title: 'Гимнастика для уставших глаз', desc: 'Поводи глазами по кругу, вверх-вниз и посмотри вдаль через комнату.', dur: 3, xp: 40, indoor: true, quiet: true, photo: 'Бодрый взгляд или любимый предмет' },
+            { key: 'clean-gallery', title: 'Удали 15 лишних скриншотов', desc: 'Почисти галерею телефона от случайных размытых фото и старых скринов.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Чистый стол или довольное селфи' },
+            { key: 'top3-goals', title: 'План из 3 главных дел', desc: 'Запиши 3 простые задачи, которые сделают твой день крутым.', dur: 4, xp: 50, indoor: true, quiet: true, photo: 'Список из 3 пунктов на бумаге' },
+            { key: 'learn-words', title: 'Выучи 5 новых иностранных слов', desc: 'Выбери 5 слов на английском (или другом языке) и придумай с ними фразы.', dur: 6, xp: 55, indoor: true, quiet: true, photo: 'Твои 5 слов в блокноте' },
+            { key: 'cold-splash', title: 'Умойся прохладной водой', desc: 'Сходи в ванную и освежи лицо прохладной водой — сонливость как рукой снимет.', dur: 2, xp: 40, indoor: true, quiet: true, photo: 'Свежее бодрое селфи' },
+            { key: 'make-bed', title: 'Идеально заправь кровать', desc: 'Расправь плед и взбей подушки — комната сразу станет в 2 раза уютнее.', dur: 3, xp: 50, indoor: true, quiet: true, photo: 'Аккуратно заправленная кровать' },
+            { key: 'backpack-check', title: 'Порядок в рюкзаке или сумке', desc: 'Вытряхни старые чеки и аккуратно разложи нужные вещи.', dur: 5, xp: 55, indoor: true, quiet: true, photo: 'Аккуратный рюкзак' },
+            { key: 'five-senses', title: 'Техника заземления 5-4-3-2-1', desc: 'Назови 5 вещей, которые видишь, 4 — чувствуешь, 3 — слышишь, 2 — запаха, 1 — вкус.', dur: 4, xp: 50, indoor: true, quiet: true, photo: 'Предмет, который ты заметил первым' },
+            { key: 'shelf-sort', title: 'Наведи порядок на одной полке', desc: 'Расставь книги, тетради или мелочи ровно и красиво.', dur: 6, xp: 60, indoor: true, quiet: true, photo: 'Чистая полка' },
+            { key: 'wiki-fact', title: 'Узнай 1 удивительный факт', desc: 'Прочитай короткую статью о космосе, природе или науке и запомни главное.', dur: 5, xp: 45, indoor: true, quiet: true, photo: 'Заметка с новым фактом' },
+            { key: 'sound-bath', title: '3 минуты звуков природы', desc: 'Включи шум дождя или леса в наушниках и просто закрой глаза.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Наушники на столе' },
+            { key: 'future-note', title: 'Письмо себе через месяц', desc: 'Напиши 4 строчки поддержки себе в будущее и сохрани в заметках.', dur: 5, xp: 55, indoor: true, quiet: true, photo: 'Листок или блокнот с заметкой' },
+          ],
+          mods: [
+            { tag: 'в режиме дзен', extra: 'Никуда не спеши — делай плавно и спокойно.', dxp: 5, ddur: 1, quiet: true },
+            { tag: 'со стаканом воды рядом', extra: 'Сделай пару глотков чистой воды для ясности ума.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'при мягком освещении', extra: 'Включи уютную лампу или естественный свет.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'с отключёнными уведомлениями', extra: 'Включи «Не беспокоить» на время квеста.', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'по таймеру без пауз', extra: 'Запусти таймер и полностью погрузись в процесс.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'с ровной осанкой', extra: 'Выпрями спину и опусти плечи.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'и выбери 1 слово дня', extra: 'Придумай слово, которое станет девизом на остаток дня.', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'в полной тишине', extra: 'Дай ушам и мозгу отдохнуть от фонового шума.', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'как перезагрузка ПК', extra: 'Представь, что закрываешь 30 лишних вкладок в голове.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'с чувством гордости', extra: 'Похвали себя вслух или мысленно сразу после выполнения!', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'на свежую голову', extra: 'Потянись перед стартом, чтобы проснуться.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'в новом месте комнаты', extra: 'Смени привычное кресло или диван на другой стул.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'с фиксацией до/после', extra: 'Отметь разницу в своём состоянии до и после.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'с маленькой наградой', extra: 'После выполнения позволь себе чашку чая или любимый трек.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'на 100% фокусе', extra: 'Не переключайся ни на что другое до завершения.', dxp: 15, ddur: 1, quiet: true },
+          ],
+        },
+
+        random: {
+          actions: [
+            { key: 'left-hand-task', title: '3 минуты всё другой рукой', desc: 'Попробуй открыть дверь, налить воду или написать имя неведущей рукой.', dur: 3, xp: 50, indoor: true, quiet: true, photo: 'Результат эксперимента другой рукой' },
+            { key: 'color-outfit', title: 'Собери неожиданный лук', desc: 'Примерь сочетание вещей из шкафа, которое никогда раньше не носил.', dur: 6, xp: 60, indoor: true, quiet: true, photo: 'Фото нового образа в зеркале' },
+            { key: 'coin-flip', title: 'Трюк с монеткой или ручкой', desc: 'Потренируйся 4 минуты крутить ручку вокруг пальца или ловить монетку.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Монетка или ручка в руке' },
+            { key: 'tongue-twister', title: 'Скороговорка 5 раз подряд', desc: 'Произнеси сложную скороговорку 5 раз всё быстрее и чётче.', dur: 3, xp: 45, indoor: true, quiet: false, photo: 'Довольное селфи диктора' },
+            { key: 'treasure-hunt', title: 'Найди самую старую вещь в комнате', desc: 'Отыщи предмет с историей, о котором давно забыл.', dur: 5, xp: 50, indoor: true, quiet: true, photo: 'Найденный артефакт' },
+            { key: 'pillow-fort', title: 'Мини-база уюта из пледа', desc: 'Собери на диване или полу суперуютное гнездо из подушек и пледа.', dur: 5, xp: 55, indoor: true, quiet: true, photo: 'Твоя база уюта' },
+            { key: 'mirror-pose', title: '30 секунд позы силы', desc: 'Встань перед зеркалом в уверенную позу супергероя и посмотри себе в глаза.', dur: 2, xp: 40, indoor: true, quiet: true, photo: 'Селфи в зеркале' },
+            { key: 'random-book-line', title: 'Предсказание из книги', desc: 'Открой любую книгу на 42-й странице, 7-й строке — это твой девиз дня!', dur: 3, xp: 40, indoor: true, quiet: true, photo: 'Строчка-предсказание в книге' },
+            { key: 'juggle-try', title: 'Попробуй жонглировать 2–3 носками', desc: 'Сверни пару носков в шарики и попрактикуй ловкость 4 минуты.', dur: 4, xp: 55, indoor: true, quiet: true, photo: 'Твои «снаряды» для жонглирования' },
+            { key: 'floor-is-lava', title: '60 секунд «Пол — это лава»', desc: 'Пройди из одного угла комнаты в другой, наступая только на коврики или подушки (безопасно!).', dur: 3, xp: 55, indoor: true, quiet: false, photo: 'Твой маршрут через «лаву»' },
+            { key: 'accent-read', title: 'Прочитай абзац голосом диктора', desc: 'Озвучь любой текст с интонацией эпического трейлера к фильму.', dur: 3, xp: 50, indoor: true, quiet: false, photo: 'Текст, который ты озвучил' },
+            { key: 'alphabet-room', title: 'Найди вещи на 5 букв алфавита', desc: 'Отыщи в комнате предметы на буквы А, К, Л, С, Т.', dur: 4, xp: 50, indoor: true, quiet: true, photo: 'Коллаж или фото одного из предметов' },
+            { key: 'new-music-genre', title: 'Включи незнакомый жанр музыки', desc: 'Послушай 1 трек джаза, синтвейва, фанка или кельтского фолка.', dur: 4, xp: 45, indoor: true, quiet: true, photo: 'Плеер или наушники' },
+            { key: 'card-house', title: 'Собери домик из карт или визиток', desc: 'Попробуй построить хотя бы один этаж, тренируя дзен и твёрдость рук.', dur: 6, xp: 60, indoor: true, quiet: true, photo: 'Твоя конструкция' },
+            { key: 'backwards-walk', title: 'Пройдись по коридору спиной вперёд', desc: 'Осторожно и медленно пройди 20 шагов назад, чтобы удивить мозжечок.', dur: 2, xp: 40, indoor: true, quiet: true, photo: 'Твои шаги/кроссовки' },
+            { key: 'morse-name', title: 'Напиши своё имя азбукой Морзе', desc: 'Узнай точки и тире для своего имени и запиши шифр на бумаге.', dur: 5, xp: 55, indoor: true, quiet: true, photo: 'Твой шифр Морзе на листке' },
+            { key: 'outdoor-color', title: 'Уличная охота за неожиданным цветом', desc: 'Выйди на 8 минут во двор и найди на улице что-нибудь ярко-жёлтое или бирюзовое.', dur: 9, xp: 65, indoor: false, quiet: true, photo: 'Найденный яркий объект на улице' },
+          ],
+          mods: [
+            { tag: 'как челлендж из тиктока', extra: 'Представь, что снимаешь вирусный ролик на миллион просмотров.', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'на полном серьёзе', extra: 'Сохраняй максимально серьёзное лицо спецагента.', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'с секундомером', extra: 'Поставь личный рекорд по скорости или выдержке.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'с закрытым одним глазом', extra: 'Усложни задачу в стиле пирата (если безопасно).', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'под эпический саундтрек', extra: 'Включи музыку из любимого фильма или игры.', dxp: 10, ddur: 1, quiet: false },
+            { tag: 'в стиле учёного-исследователя', extra: 'Относись к задаче как к великому научному эксперименту.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'без единого зевка', extra: 'Прогони сонливость бодрым настроем!', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'с двумя попытками', extra: 'Если с первого раза вышло криво — сделай дубль два!', dxp: 5, ddur: 1, quiet: true },
+            { tag: 'в роли режиссёра', extra: 'Сделай финальное фото с крутой композицией.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'с кодовым названием миссии', extra: 'Придумай квесту секретное имя в комментарии.', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'в режиме турбо', extra: 'Начинай ровно на счёт «три-два-один»!', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'с неожиданным финалом', extra: 'Добавь свою креативную фишку в конце.', dxp: 10, ddur: 1, quiet: true },
+            { tag: 'как герой RPG-игры', extra: 'Представь, что над головой всплывает полоска +XP.', dxp: 5, ddur: 0, quiet: true },
+            { tag: 'на чистом азарте', extra: 'Просто проверь: «А слабо ли мне прямо сейчас?»', dxp: 10, ddur: 0, quiet: true },
+            { tag: 'с двойной улыбкой', extra: 'Главная цель — перезагрузить настроение!', dxp: 5, ddur: 0, quiet: true },
+          ],
+        },
+      };
+
+      Object.entries(schemas).forEach(([catKey, schema]) => {
+        schema.actions.forEach((act) => {
+          schema.mods.forEach((mod) => {
+            const dur = Math.max(2, (act.dur || 5) + (mod.ddur || 0));
+            const xp = Math.min(100, Math.max(30, (act.xp || 45) + (mod.dxp || 0)));
+            const diff = act.difficulty || (xp >= 70 ? 'эпик' : xp >= 55 ? 'средне' : 'легко');
+            quests.push({
+              id: `q-${catKey}-${seq++}`,
+              baseKey: `${catKey}:${act.key}`,
+              category: catKey,
+              title: `${act.title} — ${mod.tag}`,
+              description: `${act.desc} ${mod.extra}`,
+              durationMinutes: dur,
+              xp,
+              difficulty: diff,
+              indoor: Boolean(act.indoor),
+              quiet: Boolean(act.quiet && mod.quiet),
+              photoPrompt: act.photo,
+            });
+          });
+        });
+      });
+
+      return quests;
+    }
+
+    const QUEST_DATABASE = buildFullQuestDatabase();
+
+    /* ============================================================================
+       5. ХРАНИЛИЩЕ ГАЛЕРЕИ НА INDEXEDDB (С ФОЛЛБЕКОМ НА LOCALSTORAGE)
+       ============================================================================ */
+    const GalleryDB = {
+      DB_NAME: 'AntiLazyBallDB',
+      STORE_NAME: 'gallery',
+      LS_KEY: 'anti_boredom_gallery_v2',
+      db: null,
+      useFallback: false,
+
+      async init() {
+        if (!window.indexedDB) {
+          this.useFallback = true;
+          return;
+        }
+        try {
+          this.db = await new Promise((resolve, reject) => {
+            const req = indexedDB.open(this.DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(this.STORE_NAME)) {
+                db.createObjectStore(this.STORE_NAME, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          // Миграция старых записей из localStorage, если есть
+          try {
+            const oldRaw = localStorage.getItem('anti_boredom_gallery') || localStorage.getItem(this.LS_KEY);
+            if (oldRaw) {
+              const oldItems = JSON.parse(oldRaw);
+              if (Array.isArray(oldItems) && oldItems.length > 0) {
+                for (const item of oldItems) {
+                  await this.put(item);
+                }
+              }
+              localStorage.removeItem('anti_boredom_gallery');
+              localStorage.removeItem(this.LS_KEY);
+            }
+          } catch {}
+        } catch (err) {
+          console.warn('IndexedDB unavailable, using localStorage fallback:', err);
+          this.useFallback = true;
+        }
+      },
+
+      async getAll() {
+        if (this.useFallback || !this.db) {
+          try {
+            const raw = localStorage.getItem(this.LS_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch {
+            return [];
+          }
+        }
+        return new Promise((resolve) => {
+          try {
+            const tx = this.db.transaction(this.STORE_NAME, 'readonly');
+            const req = tx.objectStore(this.STORE_NAME).getAll();
+            req.onsuccess = () => {
+              const items = Array.isArray(req.result) ? req.result : [];
+              items.sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
+              resolve(items);
+            };
+            req.onerror = () => resolve([]);
+          } catch {
+            resolve([]);
+          }
+        });
+      },
+
+      saveFallbackSafe(items) {
+        const copy = [...items];
+        let trimmed = false;
+        while (copy.length > 0) {
+          try {
+            localStorage.setItem(this.LS_KEY, JSON.stringify(copy));
+            if (trimmed) {
+              showToast('Память браузера заполнена — самые старые фото удалены', 4500);
+            }
+            return copy;
+          } catch {
+            copy.pop();
+            trimmed = true;
+          }
+        }
+        try { localStorage.setItem(this.LS_KEY, '[]'); } catch {}
+        return [];
+      },
+
+      async put(record) {
+        if (this.useFallback || !this.db) {
+          const all = await this.getAll();
+          const updated = [record, ...all.filter((x) => x.id !== record.id)];
+          return this.saveFallbackSafe(updated);
+        }
+        return new Promise((resolve) => {
+          try {
+            const tx = this.db.transaction(this.STORE_NAME, 'readwrite');
+            tx.objectStore(this.STORE_NAME).put(record);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch {
+            resolve(false);
+          }
+        });
+      },
+
+      async remove(id) {
+        if (this.useFallback || !this.db) {
+          const all = await this.getAll();
+          const updated = all.filter((x) => x.id !== id);
+          this.saveFallbackSafe(updated);
+          return;
+        }
+        return new Promise((resolve) => {
+          try {
+            const tx = this.db.transaction(this.STORE_NAME, 'readwrite');
+            tx.objectStore(this.STORE_NAME).delete(id);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch {
+            resolve(false);
+          }
+        });
+      },
+
+      async clear() {
+        if (this.useFallback || !this.db) {
+          try { localStorage.removeItem(this.LS_KEY); } catch {}
+          return;
+        }
+        return new Promise((resolve) => {
+          try {
+            const tx = this.db.transaction(this.STORE_NAME, 'readwrite');
+            tx.objectStore(this.STORE_NAME).clear();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch {
+            resolve(false);
+          }
+        });
+      },
+    };
+
+    /* ============================================================================
+       6. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И СОХРАНЕНИЕ
+       ============================================================================ */
+    const STORAGE_KEYS = {
+      stats: 'anti_boredom_stats_v2',
+      customQuests: 'anti_boredom_custom_quests_v1',
+      hiddenKeys: 'anti_boredom_hidden_keys_v1',
+      recentKeys: 'anti_boredom_recent_basekeys_v1',
+      sound: 'anti_boredom_sound_v1',
+    };
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {}
+    }
+
+    const state = {
+      activeTab: 'ball',
+      selectedCategory: 'all',
+      vibeNote: '',
+      contextFilters: {
+        indoorOnly: false,
+        quickOnly: false,
+        quietOnly: false,
+      },
+      isShaking: false,
+      currentQuest: null,
+      rerollsCount: 0,
+      challengeBanner: false,
+      galleryFilter: 'all',
+      completedQuests: [],
+      customQuests: loadJson(STORAGE_KEYS.customQuests, []),
+      hiddenKeys: loadJson(STORAGE_KEYS.hiddenKeys, []),
+      recentBaseKeys: loadJson(STORAGE_KEYS.recentKeys, []),
+      stats: loadJson(STORAGE_KEYS.stats, {
+        xp: 0,
+        level: 1,
+        streakDays: 0,
+        lastCompletedDate: null,
+        dailyCompletedDate: null,
+        totalCompleted: 0,
+      }),
+      cameraStream: null,
+      cameraFacing: 'environment',
+      activeTimerInterval: null,
+      toastTimeout: null,
+      shakeActive: false,
+      shakeEventsReceived: 0,
+    };
+
+    // Проверка актуальности серии дней при старте
+    function normalizeStreakOnLoad() {
+      const today = getLocalDateStr(0);
+      const yesterday = getLocalDateStr(-1);
+      if (
+        state.stats.lastCompletedDate &&
+        state.stats.lastCompletedDate !== today &&
+        state.stats.lastCompletedDate !== yesterday
+      ) {
+        state.stats.streakDays = 0;
+        saveJson(STORAGE_KEYS.stats, state.stats);
+      }
+    }
+
+    function getAllQuests() {
+      return [...state.customQuests, ...QUEST_DATABASE];
+    }
+
+    function getDailyQuest() {
+      const today = getLocalDateStr(0);
+      let hash = 0;
+      for (let i = 0; i < today.length; i++) {
+        hash = (hash * 31 + today.charCodeAt(i)) >>> 0;
+      }
+      const base = QUEST_DATABASE[hash % QUEST_DATABASE.length];
+      return {
+        ...base,
+        id: `daily-${today}`,
+        isDaily: true,
+        xp: base.xp * 2,
+      };
+    }
+
+    function getFilteredPool(ignoreRecent = false) {
+      const hiddenSet = new Set(state.hiddenKeys);
+      const recentSet = new Set(state.recentBaseKeys);
+      const query = state.vibeNote.trim().toLowerCase();
+
+      return getAllQuests().filter((q) => {
+        if (hiddenSet.has(q.id) || hiddenSet.has(q.baseKey)) return false;
+        if (state.selectedCategory !== 'all' && q.category !== state.selectedCategory) return false;
+        if (state.contextFilters.indoorOnly && !q.indoor) return false;
+        if (state.contextFilters.quickOnly && q.durationMinutes > 5) return false;
+        if (state.contextFilters.quietOnly && !q.quiet) return false;
+        if (query) {
+          const hay = `${q.title} ${q.description} ${q.photoPrompt} ${q.durationMinutes} мин`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        if (!ignoreRecent && recentSet.has(q.baseKey)) return false;
+        return true;
+      });
+    }
+
+    /* ============================================================================
+       7. ТОСТЫ И МОДАЛЬНЫЕ ОКНА
+       ============================================================================ */
+    function showToast(text, duration = 3800) {
+      const cont = document.getElementById('toastContainer');
+      const txt = document.getElementById('toastText');
+      if (!cont || !txt) return;
+      txt.textContent = text;
+      cont.classList.remove('hidden');
+      if (state.toastTimeout) clearTimeout(state.toastTimeout);
+      state.toastTimeout = setTimeout(() => {
+        cont.classList.add('hidden');
+      }, duration);
+    }
+
+    function openModalHtml(html) {
+      closeModal();
+      document.body.classList.add('overflow-hidden');
+      const root = document.getElementById('modalRoot');
+      if (root) root.innerHTML = html;
+      TelegramBridge.syncBackButton();
+    }
+
+    function closeModal() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((t) => t.stop());
+        state.cameraStream = null;
+      }
+      if (state.activeTimerInterval) {
+        clearInterval(state.activeTimerInterval);
+        state.activeTimerInterval = null;
+      }
+      document.body.classList.remove('overflow-hidden');
+      const root = document.getElementById('modalRoot');
+      if (root) root.innerHTML = '';
+      TelegramBridge.syncBackButton();
+    }
+
+    /* ============================================================================
+       8. РЕНДЕР ШАПКИ, ФИЛЬТРОВ, КВЕСТА ДНЯ И ШАРА
+       ============================================================================ */
+    function renderSoundButton() {
+      const btn = document.getElementById('soundToggleBtn');
+      if (!btn) return;
+      btn.innerHTML = SoundFX.enabled
+        ? '<svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+        : '<svg class="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+    }
+
+    function renderHeader() {
+      const total = getAllQuests().length;
+      document.getElementById('totalQuestsBadge').textContent = `${total}`;
+      document.getElementById('inlineCount').textContent = `${total}`;
+      document.getElementById('headerXp').textContent = `${state.stats.xp} XP`;
+      document.getElementById('headerLevel').textContent = `(Ур. ${state.stats.level})`;
+
+      const dot = document.getElementById('galleryDot');
+      if (state.completedQuests.length > 0) dot.classList.remove('hidden');
+      else dot.classList.add('hidden');
+
+      const tabBall = document.getElementById('tabBallBtn');
+      const tabGallery = document.getElementById('tabGalleryBtn');
+      const viewBall = document.getElementById('viewBall');
+      const viewGallery = document.getElementById('viewGallery');
+
+      if (state.activeTab === 'ball') {
+        tabBall.className = 'flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-lg transition-all bg-purple-600 text-white shadow';
+        tabGallery.className = 'flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-lg transition-all text-gray-400 hover:text-white relative';
+        viewBall.classList.remove('hidden');
+        viewGallery.classList.add('hidden');
+      } else {
+        tabBall.className = 'flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-lg transition-all text-gray-400 hover:text-white';
+        tabGallery.className = 'flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-lg transition-all bg-purple-600 text-white shadow relative';
+        viewBall.classList.add('hidden');
+        viewGallery.classList.remove('hidden');
+        renderGallery();
+      }
+      TelegramBridge.syncBackButton();
+    }
+
+    function renderDailyBanner() {
+      const daily = getDailyQuest();
+      const isDone = state.stats.dailyCompletedDate === getLocalDateStr(0);
+      document.getElementById('dailyTitle').textContent = daily.title;
+      const doneTag = document.getElementById('dailyDoneTag');
+      const btn = document.getElementById('takeDailyBtn');
+      if (isDone) {
+        doneTag.classList.remove('hidden');
+        btn.textContent = 'Готово ✓';
+        btn.className = 'shrink-0 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs px-3 py-2 rounded-xl';
+      } else {
+        doneTag.classList.add('hidden');
+        btn.textContent = 'Взять';
+        btn.className = 'shrink-0 bg-amber-400 hover:bg-amber-300 text-[#120726] font-extrabold text-xs px-3 py-2 rounded-xl transition-all active:scale-95';
+      }
+    }
+
+    function renderChallengeBanner() {
+      const el = document.getElementById('challengeBanner');
+      if (!el) return;
+      if (state.challengeBanner) el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    }
+
+    function renderCategoryPills() {
+      const cont = document.getElementById('categoryPills');
+      if (!cont) return;
+      const items = [
+        { key: 'all', label: '🌪️ Все' },
+        ...Object.entries(CATEGORY_LABELS).map(([k, v]) => ({ key: k, label: `${v.emoji} ${v.name}` })),
+      ];
+      cont.innerHTML = items.map((item) => {
+        const active = state.selectedCategory === item.key;
+        return `<button data-cat="${item.key}" class="px-3 py-1.5 rounded-xl font-semibold whitespace-nowrap transition-all border ${
+          active
+            ? 'bg-purple-600 border-purple-400 text-white shadow-[0_0_14px_rgba(168,85,247,0.45)]'
+            : 'bg-purple-950/40 border-purple-500/20 text-purple-200 hover:bg-purple-900/50'
+        }">${item.label}</button>`;
+      }).join('');
+
+      cont.querySelectorAll('button[data-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          TelegramBridge.haptic('select');
+          renderCategoryPills();
+          updateFilterCounter();
+        });
+      });
+    }
+
+    function renderContextChips() {
+      document.querySelectorAll('#contextChips button[data-ctx]').forEach((btn) => {
+        const key = btn.dataset.ctx;
+        const active = Boolean(state.contextFilters[key]);
+        btn.className = active
+          ? 'px-2.5 py-1.5 rounded-xl font-bold transition-all border bg-cyan-500/25 border-cyan-400 text-cyan-200 shadow-[0_0_12px_rgba(34,211,238,0.3)]'
+          : 'px-2.5 py-1.5 rounded-xl font-semibold transition-all border bg-purple-950/35 border-purple-500/25 text-purple-200/85 hover:bg-purple-900/45';
+      });
+    }
+
+    function updateFilterCounter() {
+      const count = getFilteredPool(true).length;
+      const badge = document.getElementById('filterMatchBadge');
+      if (!badge) return;
+      badge.textContent = `${count} шт.`;
+      if (count === 0) {
+        badge.className = 'shrink-0 text-[11px] font-bold px-2.5 py-2 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-300 whitespace-nowrap';
+      } else {
+        badge.className = 'shrink-0 text-[11px] font-bold px-2.5 py-2 rounded-xl bg-purple-950/70 border border-purple-500/30 text-cyan-300 whitespace-nowrap';
+      }
+    }
+
+    function initTornadoParticles() {
+      const cont = document.getElementById('tornadoParticles');
+      if (!cont) return;
+      const colors = ['#22d3ee', '#e879f9', '#a855f7', '#fde047', '#f472b6'];
+      cont.innerHTML = Array.from({ length: 18 }, (_, i) => {
+        const size = 4 + (i % 4) * 2;
+        const r = 115 + (i % 5) * 18;
+        const dur = (0.55 + (i % 6) * 0.14).toFixed(2);
+        const delay = (-i * 0.12).toFixed(2);
+        const color = colors[i % colors.length];
+        return `<span class="tornado-particle" style="width:${size}px;height:${size}px;background:${color};box-shadow:0 0 10px ${color};--r:${r}px;--dur:${dur}s;--delay:${delay}s;"></span>`;
+      }).join('');
+    }
+
+    function renderOrbContent() {
+      const inner = document.getElementById('orbInnerContent');
+      if (!inner) return;
+
+      if (state.isShaking) {
+        const phrase = MYSTIC_PHRASES[Math.floor(Math.random() * MYSTIC_PHRASES.length)];
+        inner.innerHTML = `
+          <div class="flex flex-col items-center justify-center space-y-2.5 px-2">
+            <div class="text-3xl animate-spin">🌪️</div>
+            <p id="mysticPhraseText" class="text-xs sm:text-sm font-bold text-cyan-200 drop-shadow-[0_0_12px_rgba(34,211,238,0.85)]">
+              ${escapeHtml(phrase)}
+            </p>
+            <div class="w-16 h-1 bg-cyan-400/50 rounded-full animate-pulse"></div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.currentQuest) {
+        const q = state.currentQuest;
+        const cat = CATEGORY_LABELS[q.category] || CATEGORY_LABELS.random;
+        inner.innerHTML = `
+          <div class="flex flex-col items-center justify-center w-full px-1 animate-fade-up">
+            <span class="text-[10px] uppercase font-extrabold tracking-wider text-fuchsia-300 mb-1 flex items-center gap-1">
+              ${cat.emoji} ${escapeHtml(q.difficulty)} • +${q.xp} XP
+            </span>
+            <h3 class="text-xs sm:text-sm md:text-base font-extrabold text-white leading-snug line-clamp-3 drop-shadow">
+              ${escapeHtml(q.title)}
+            </h3>
+            <p class="text-[11px] text-cyan-200/90 mt-1.5 font-semibold">
+              ⏱ ~${q.durationMinutes} мин
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      inner.innerHTML = `
+        <div class="flex flex-col items-center justify-center group-hover:scale-105 transition-transform duration-300">
+          <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-purple-600 via-fuchsia-500 to-cyan-400 flex items-center justify-center shadow-[0_0_24px_rgba(168,85,247,0.75)] mb-2.5">
+            <span class="text-2xl font-black text-white">8</span>
+          </div>
+          <span class="text-xs sm:text-sm font-extrabold text-cyan-200 tracking-wider uppercase drop-shadow">
+            Запусти торнадо
+          </span>
+          <span class="text-[10px] text-purple-300/75 mt-0.5">
+            нажми или потряси
+          </span>
+        </div>
+      `;
+    }
+
+    function renderActionPanel() {
+      const panel = document.getElementById('questActionPanel');
+      if (!panel) return;
+
+      if (state.currentQuest && !state.isShaking) {
+        const q = state.currentQuest;
+        const cat = CATEGORY_LABELS[q.category] || CATEGORY_LABELS.random;
+        const firstTryNote = state.rerollsCount === 0
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">⚡ +10 XP с первой попытки</span>`
+          : '';
+
+        panel.innerHTML = `
+          <div class="w-full bg-[#160d33]/90 backdrop-blur-md border border-purple-500/40 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5 animate-fade-up">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-500/35">
+                  ${cat.emoji} ${cat.name}
+                </span>
+                ${q.isDaily ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">2×XP КВЕСТ ДНЯ</span>' : ''}
+                ${firstTryNote}
+              </div>
+              <span class="text-xs text-amber-300 font-extrabold">🔥 +${q.xp} XP</span>
+            </div>
+
+            <div>
+              <h4 class="text-base sm:text-lg font-extrabold text-white leading-snug mb-1.5">${escapeHtml(q.title)}</h4>
+              <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">${escapeHtml(q.description)}</p>
+            </div>
+
+            <div class="bg-purple-950/60 border border-purple-500/25 rounded-2xl p-2.5 text-xs text-fuchsia-200 flex items-start gap-2">
+              <span class="shrink-0">📸</span>
+              <span><strong>Фото-пруф (+25% XP):</strong> ${escapeHtml(q.photoPrompt)}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button id="acceptQuestBtn" class="flex-1 min-w-[160px] bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-extrabold py-2.5 px-4 rounded-xl shadow-[0_0_22px_rgba(217,70,239,0.45)] transition-all flex items-center justify-center gap-2 text-sm active:scale-95">
+                ⚡ Принимаю вызов!
+              </button>
+              <button id="timerQuestBtn" title="Запустить таймер квеста" class="bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-bold py-2.5 px-3 rounded-xl transition-all text-xs sm:text-sm active:scale-95">
+                ⏱ ${q.durationMinutes}м
+              </button>
+              <button id="rerollQuestBtn" title="Ещё предсказание" class="bg-purple-900/50 hover:bg-purple-800/70 border border-purple-500/35 text-purple-100 font-bold py-2.5 px-3 rounded-xl transition-all text-xs sm:text-sm active:scale-95">
+                🎲 Ещё
+              </button>
+              <button id="shareQuestBtn" title="Бросить вызов другу" class="bg-purple-900/50 hover:bg-purple-800/70 border border-purple-500/35 text-cyan-200 py-2.5 px-3 rounded-xl transition-all active:scale-95">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              </button>
+              <button id="hideQuestBtn" title="Не предлагать этот квест" class="bg-purple-950/60 hover:bg-rose-950/70 border border-purple-500/25 hover:border-rose-500/40 text-gray-400 hover:text-rose-300 py-2.5 px-3 rounded-xl transition-all active:scale-95">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('acceptQuestBtn').addEventListener('click', () => openCompleteChoiceModal(q));
+        document.getElementById('timerQuestBtn').addEventListener('click', () => openTimerModal(q));
+        document.getElementById('rerollQuestBtn').addEventListener('click', () => triggerTornadoRoll(true));
+        document.getElementById('shareQuestBtn').addEventListener('click', () => {
+          TelegramBridge.haptic('select');
+          TelegramBridge.shareQuest(q);
+        });
+        document.getElementById('hideQuestBtn').addEventListener('click', () => {
+          const hideKey = q.baseKey || q.id;
+          if (!state.hiddenKeys.includes(hideKey)) {
+            state.hiddenKeys.push(hideKey);
+            saveJson(STORAGE_KEYS.hiddenKeys, state.hiddenKeys);
+          }
+          state.currentQuest = null;
+          updateFilterCounter();
+          renderOrbContent();
+          renderActionPanel();
+          showToast('Квест скрыт — больше не попадётся 👁️');
+        });
+      } else {
+        panel.innerHTML = `
+          <div class="flex flex-col items-center text-center space-y-2.5">
+            <button id="spinBtn" ${state.isShaking ? 'disabled' : ''} class="bg-gradient-to-r from-purple-600 via-fuchsia-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-extrabold py-3.5 px-8 rounded-2xl shadow-[0_0_30px_rgba(168,85,247,0.55)] transition-all flex items-center gap-2 text-sm sm:text-base active:scale-95 disabled:opacity-60">
+              <span>🌪️</span>
+              <span>${state.isShaking ? 'Торнадо крутит судьбу...' : 'Узнать действие против лени'}</span>
+            </button>
+            <p class="text-xs text-gray-400">Кликни по шару, нажми Пробел или потряси телефон</p>
+          </div>
+        `;
+        document.getElementById('spinBtn')?.addEventListener('click', () => triggerTornadoRoll(false));
+      }
+    }
+
+    /* ============================================================================
+       9. ЗАПУСК ТОРНАДО И УМНЫЙ ПОДБОР КВЕСТА
+       ============================================================================ */
+    function triggerTornadoRoll(isReroll = false) {
+      if (state.isShaking) return;
+
+      if (isReroll) {
+        state.rerollsCount += 1;
+      } else {
+        state.rerollsCount = 0;
+      }
+
+      state.challengeBanner = false;
+      state.isShaking = true;
+      state.currentQuest = null;
+      SoundFX.playTornado();
+      TelegramBridge.haptic('medium');
+      renderChallengeBanner();
+      renderOrbContent();
+      renderActionPanel();
+
+      const orb = document.getElementById('magicOrb');
+      const wrap = document.getElementById('tornadoWrapper');
+      const aura = document.getElementById('orbAura');
+      orb.classList.remove('animate-orb-float');
+      orb.classList.add('orb-tornado-active');
+      wrap.classList.add('tornado-wrapper-active');
+      aura.classList.remove('opacity-65');
+      aura.classList.add('opacity-100', 'scale-125');
+
+      const phraseInterval = setInterval(() => {
+        const el = document.getElementById('mysticPhraseText');
+        if (el) el.textContent = MYSTIC_PHRASES[Math.floor(Math.random() * MYSTIC_PHRASES.length)];
+      }, 360);
+
+      setTimeout(() => {
+        clearInterval(phraseInterval);
+
+        // 1. Пробуем отфильтрованный пул без недавних baseKey
+        let pool = getFilteredPool(false);
+        // 2. Если все недавние, разрешаем недавние внутри текущих фильтров
+        if (pool.length === 0) {
+          pool = getFilteredPool(true);
+        }
+        // 3. Если по фильтрам/запросу вообще 0 — крутим общий пул с уведомлением
+        if (pool.length === 0) {
+          if (state.vibeNote.trim() || state.contextFilters.indoorOnly || state.contextFilters.quickOnly || state.contextFilters.quietOnly) {
+            showToast('По запросу ничего не найдено — кручу общий пул 🌪️');
+          }
+          const hiddenSet = new Set(state.hiddenKeys);
+          pool = getAllQuests().filter((q) => !hiddenSet.has(q.id) && !hiddenSet.has(q.baseKey));
+          if (pool.length === 0) pool = QUEST_DATABASE;
+        }
+
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        state.currentQuest = picked;
+
+        // Запоминаем последние 20 baseKey против повторов
+        if (picked.baseKey) {
+          state.recentBaseKeys = [picked.baseKey, ...state.recentBaseKeys.filter((k) => k !== picked.baseKey)].slice(0, 20);
+          saveJson(STORAGE_KEYS.recentKeys, state.recentBaseKeys);
+        }
+
+        state.isShaking = false;
+        orb.classList.remove('orb-tornado-active');
+        orb.classList.add('animate-orb-float');
+        wrap.classList.remove('tornado-wrapper-active');
+        aura.classList.remove('opacity-100', 'scale-125');
+        aura.classList.add('opacity-65');
+
+        SoundFX.playReveal();
+        TelegramBridge.haptic('light');
+        renderOrbContent();
+        renderActionPanel();
+      }, 1250);
+    }
+
+    /* ============================================================================
+       10. ТАЙМЕР КВЕСТА (УСТОЙЧИВЫЙ К ФОНУ ЧЕРЕЗ endTimestamp)
+       ============================================================================ */
+    function openTimerModal(quest) {
+      let remainingMs = Math.max(1, quest.durationMinutes) * 60 * 1000;
+      let endTimestamp = Date.now() + remainingMs;
+      let paused = false;
+
+      const formatTime = (ms) => {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      };
+
+      openModalHtml(`
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div class="bg-[#150d30] border border-cyan-400/40 rounded-3xl w-full max-w-md p-6 shadow-2xl text-center space-y-4 animate-fade-up">
+            <div class="flex items-center justify-between pb-2 border-b border-purple-500/20">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">⏱ Таймер миссии</span>
+              <button id="closeTimerBtn" class="p-1.5 rounded-full hover:bg-purple-900/50 text-gray-400 hover:text-white">✕</button>
+            </div>
+            <h3 class="text-base font-extrabold text-white">${escapeHtml(quest.title)}</h3>
+            <p class="text-xs text-gray-300">${escapeHtml(quest.description)}</p>
+            <div id="timerClock" class="text-5xl sm:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-amber-300 py-2">
+              ${formatTime(remainingMs)}
+            </div>
+            <div class="flex items-center justify-center gap-2">
+              <button id="togglePauseBtn" class="bg-purple-900/60 hover:bg-purple-800/70 border border-purple-500/40 text-white font-bold text-xs px-4 py-2.5 rounded-xl">
+                ⏸ Пауза
+              </button>
+              <button id="addMinBtn" class="bg-purple-900/60 hover:bg-purple-800/70 border border-purple-500/40 text-cyan-200 font-bold text-xs px-4 py-2.5 rounded-xl">
+                +1 мин
+              </button>
+            </div>
+            <button id="timerDoneBtn" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-extrabold py-3 rounded-xl shadow-lg text-sm active:scale-95">
+              ✅ Я выполнил! Завершить
+            </button>
+          </div>
+        </div>
+      `);
+
+      const updateClock = () => {
+        if (paused) return;
+        remainingMs = Math.max(0, endTimestamp - Date.now());
+        const el = document.getElementById('timerClock');
+        if (el) el.textContent = formatTime(remainingMs);
+        if (remainingMs <= 0) {
+          clearInterval(state.activeTimerInterval);
+          state.activeTimerInterval = null;
+          SoundFX.playVictory();
+          TelegramBridge.haptic('success');
+          showToast('Время вышло! Пора засчитать победу 🏆');
+        }
+      };
+
+      state.activeTimerInterval = setInterval(updateClock, 250);
+
+      document.getElementById('closeTimerBtn').addEventListener('click', closeModal);
+      document.getElementById('togglePauseBtn').addEventListener('click', (e) => {
+        paused = !paused;
+        if (paused) {
+          remainingMs = Math.max(0, endTimestamp - Date.now());
+          e.currentTarget.textContent = '▶ Продолжить';
+        } else {
+          endTimestamp = Date.now() + remainingMs;
+          e.currentTarget.textContent = '⏸ Пауза';
+        }
+      });
+      document.getElementById('addMinBtn').addEventListener('click', () => {
+        remainingMs += 60 * 1000;
+        if (!paused) endTimestamp = Date.now() + remainingMs;
+        const el = document.getElementById('timerClock');
+        if (el) el.textContent = formatTime(remainingMs);
+      });
+      document.getElementById('timerDoneBtn').addEventListener('click', () => {
+        openCompleteChoiceModal(quest);
+      });
+    }
+
+    /* ============================================================================
+       11. ЗАВЕРШЕНИЕ КВЕСТА: БЕЗ ФОТО ИЛИ С ФОТО (+25% XP) + КАМЕРА
+       ============================================================================ */
+    function openCompleteChoiceModal(quest) {
+      const firstTryBonus = state.rerollsCount === 0 ? 10 : 0;
+      const baseTotal = quest.xp + firstTryBonus;
+      const photoBonus = Math.round(quest.xp * 0.25);
+      const photoTotal = quest.xp + photoBonus + firstTryBonus;
+
+      openModalHtml(`
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div class="bg-[#150d30] border border-purple-500/40 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4 animate-fade-up">
+            <div class="flex items-center justify-between pb-2 border-b border-purple-500/20">
+              <h3 class="text-base font-extrabold text-white">🏆 Как засчитать победу?</h3>
+              <button id="closeChoiceBtn" class="p-1.5 rounded-full hover:bg-purple-900/50 text-gray-400 hover:text-white">✕</button>
+            </div>
+            <div class="p-3 rounded-2xl bg-purple-950/50 border border-purple-500/25">
+              <div class="text-xs font-bold text-white">${escapeHtml(quest.title)}</div>
+              ${firstTryBonus > 0 ? '<div class="text-[11px] text-emerald-300 font-bold mt-1">⚡ Бонус за решительность: +10 XP (с первой попытки!)</div>' : ''}
+            </div>
+            <div class="space-y-2.5">
+              <button id="withPhotoBtn" class="w-full text-left p-4 rounded-2xl bg-gradient-to-r from-fuchsia-600/30 to-cyan-500/30 hover:from-fuchsia-600/45 hover:to-cyan-500/45 border border-cyan-400/50 transition-all active:scale-[0.98]">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-extrabold text-white">📸 С фото-пруфом</span>
+                  <span class="text-xs font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300">+${photoTotal} XP (+25%)</span>
+                </div>
+                <p class="text-xs text-purple-200/80 mt-1">Сохранится красивая карточка в Галерее побед + можно скачать PNG для сторис</p>
+              </button>
+
+              <button id="withoutPhotoBtn" class="w-full text-left p-4 rounded-2xl bg-purple-950/50 hover:bg-purple-900/60 border border-purple-500/30 transition-all active:scale-[0.98]">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-extrabold text-white">✅ Засчитать без фото</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200">+${baseTotal} XP</span>
+                </div>
+                <p class="text-xs text-gray-400 mt-1">Быстро начислит XP и продлит серию дней</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('closeChoiceBtn').addEventListener('click', closeModal);
+      document.getElementById('withPhotoBtn').addEventListener('click', () => openPhotoProofModal(quest));
+      document.getElementById('withoutPhotoBtn').addEventListener('click', async () => {
+        await completeQuestRecord(quest, null, '', false);
+      });
+    }
+
+    function compressImageDataUrl(dataUrl, maxDim = 1080, quality = 0.8) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function openPhotoProofModal(quest) {
+      let capturedPhoto = null;
+      const firstTryBonus = state.rerollsCount === 0 ? 10 : 0;
+      const totalXp = quest.xp + Math.round(quest.xp * 0.25) + firstTryBonus;
+
+      openModalHtml(`
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
+          <div class="bg-[#150e2d] border border-purple-500/40 rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl my-auto space-y-4 animate-fade-up">
+            <div class="flex items-center justify-between pb-3 border-b border-purple-500/20">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white">📸 Фото-отчёт победы</h3>
+                <p class="text-xs text-purple-300/80">${escapeHtml(quest.photoPrompt)}</p>
+              </div>
+              <button id="closePhotoBtn" class="p-1.5 rounded-full hover:bg-purple-900/50 text-gray-400 hover:text-white">✕</button>
+            </div>
+
+            <div id="mediaArea"></div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1">Твой комментарий / эмоции (необязательно):</label>
+              <input id="proofCommentInput" type="text" placeholder="Например: «Было лень, но результат кайф!»" class="w-full bg-[#0e0821] border border-purple-500/30 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400" />
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-purple-500/20">
+              <button id="cancelPhotoBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm text-gray-400 hover:text-white">Отмена</button>
+              <button id="submitPhotoBtn" disabled class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-extrabold py-2.5 px-5 rounded-xl text-xs sm:text-sm shadow-lg disabled:opacity-45 disabled:cursor-not-allowed transition-all active:scale-95">
+                ✨ Засчитать (+${totalXp} XP)
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      const stopStream = () => {
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach((t) => t.stop());
+          state.cameraStream = null;
+        }
+      };
+
+      const renderMediaPreview = () => {
+        const area = document.getElementById('mediaArea');
+        const submitBtn = document.getElementById('submitPhotoBtn');
+        if (!area) return;
+        submitBtn.disabled = !capturedPhoto;
+
+        if (capturedPhoto) {
+          area.innerHTML = `
+            <div class="relative rounded-2xl overflow-hidden border-2 border-emerald-400/50 bg-black aspect-video">
+              <img src="${capturedPhoto}" alt="Пруф" class="w-full h-full object-cover" />
+              <button id="retakeBtn" class="absolute top-3 right-3 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold py-1.5 px-3 rounded-xl">↻ Переснять</button>
+            </div>
+          `;
+          document.getElementById('retakeBtn').addEventListener('click', () => {
+            capturedPhoto = null;
+            renderMediaIdle();
+          });
+        }
+      };
+
+      const startLiveCamera = async () => {
+        stopStream();
+        const area = document.getElementById('mediaArea');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          renderMediaIdle('Браузер ограничил прямой доступ к камере. Нажми «Снять камерой телефона» или выбери файл!');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: state.cameraFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false,
+          });
+          state.cameraStream = stream;
+          area.innerHTML = `
+            <div class="relative rounded-2xl overflow-hidden border-2 border-cyan-400/50 bg-black aspect-video">
+              <video id="liveVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+              <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-3">
+                <button id="flipCamBtn" class="bg-black/65 hover:bg-black/85 text-white text-xs font-bold py-2 px-3 rounded-xl">🔄 Камера</button>
+                <button id="snapCamBtn" class="bg-white hover:bg-gray-200 text-black p-3.5 rounded-full shadow-lg active:scale-90">📸</button>
+                <button id="stopCamBtn" class="bg-black/65 hover:bg-black/85 text-white text-xs font-bold py-2 px-3 rounded-xl">Закрыть</button>
+              </div>
+            </div>
+          `;
+          const video = document.getElementById('liveVideo');
+          video.srcObject = stream;
+          await video.play().catch(() => {});
+
+          document.getElementById('flipCamBtn').addEventListener('click', () => {
+            state.cameraFacing = state.cameraFacing === 'environment' ? 'user' : 'environment';
+            startLiveCamera();
+          });
+          document.getElementById('stopCamBtn').addEventListener('click', () => {
+            stopStream();
+            renderMediaIdle();
+          });
+          document.getElementById('snapCamBtn').addEventListener('click', async () => {
+            const c = document.createElement('canvas');
+            c.width = video.videoWidth || 720;
+            c.height = video.videoHeight || 540;
+            c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+            capturedPhoto = await compressImageDataUrl(c.toDataURL('image/jpeg', 0.85));
+            stopStream();
+            renderMediaPreview();
+          });
+        } catch {
+          renderMediaIdle('Не удалось открыть веб-камеру (часто блокируется в iframe). Используй кнопку «Снять камерой телефона» или «Из галереи»!');
+        }
+      };
+
+      const renderMediaIdle = (errMsg = '') => {
+        const area = document.getElementById('mediaArea');
+        const submitBtn = document.getElementById('submitPhotoBtn');
+        if (!area) return;
+        submitBtn.disabled = true;
+
+        area.innerHTML = `
+          <div class="rounded-2xl border-2 border-dashed border-purple-500/40 p-5 text-center bg-purple-950/25 space-y-3">
+            <div class="text-3xl">📷</div>
+            <p class="text-xs text-gray-300">Сделай снимок прямо сейчас или выбери готовое фото</p>
+            ${errMsg ? `<div class="text-[11px] text-rose-300 bg-rose-950/50 border border-rose-500/30 p-2 rounded-xl">${escapeHtml(errMsg)}</div>` : ''}
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button id="openLiveCamBtn" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-2 px-3.5 rounded-xl text-xs active:scale-95">
+                🎥 Веб-камера
+              </button>
+              <label class="cursor-pointer bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-bold py-2 px-3.5 rounded-xl text-xs active:scale-95">
+                📱 Камера телефона
+                <input id="nativeCamInput" type="file" accept="image/*" capture="environment" class="hidden" />
+              </label>
+              <label class="cursor-pointer bg-purple-900/60 hover:bg-purple-800/80 border border-purple-500/35 text-purple-200 font-bold py-2 px-3.5 rounded-xl text-xs active:scale-95">
+                🖼️ Из галереи
+                <input id="fileUploadInput" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+        `;
+
+        const handleFile = (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async () => {
+            if (typeof reader.result === 'string') {
+              capturedPhoto = await compressImageDataUrl(reader.result);
+              renderMediaPreview();
+            }
+          };
+          reader.readAsDataURL(file);
+        };
+
+        document.getElementById('openLiveCamBtn').addEventListener('click', startLiveCamera);
+        document.getElementById('nativeCamInput').addEventListener('change', handleFile);
+        document.getElementById('fileUploadInput').addEventListener('change', handleFile);
+      };
+
+      renderMediaIdle();
+      document.getElementById('closePhotoBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelPhotoBtn').addEventListener('click', closeModal);
+      document.getElementById('submitPhotoBtn').addEventListener('click', async () => {
+        if (!capturedPhoto) return;
+        const comment = document.getElementById('proofCommentInput')?.value.trim() || '';
+        await completeQuestRecord(quest, capturedPhoto, comment, true);
+      });
+    }
+
+    async function completeQuestRecord(quest, photoDataUrl, comment, withPhoto) {
+      const firstTryBonus = state.rerollsCount === 0 ? 10 : 0;
+      const photoBonus = withPhoto ? Math.round(quest.xp * 0.25) : 0;
+      const totalXp = quest.xp + photoBonus + firstTryBonus;
+      const verdict = VERDICTS[Math.floor(Math.random() * VERDICTS.length)];
+
+      // Обновляем статистику и честную серию дней
+      const today = getLocalDateStr(0);
+      const yesterday = getLocalDateStr(-1);
+      if (state.stats.lastCompletedDate === today) {
+        state.stats.streakDays = Math.max(1, state.stats.streakDays);
+      } else if (state.stats.lastCompletedDate === yesterday) {
+        state.stats.streakDays = (state.stats.streakDays || 0) + 1;
+      } else {
+        state.stats.streakDays = 1;
+      }
+
+      state.stats.xp += totalXp;
+      state.stats.level = Math.max(1, Math.floor(state.stats.xp / 150) + 1);
+      state.stats.lastCompletedDate = today;
+      state.stats.totalCompleted = (state.stats.totalCompleted || 0) + 1;
+      if (quest.isDaily) {
+        state.stats.dailyCompletedDate = today;
+      }
+      saveJson(STORAGE_KEYS.stats, state.stats);
+
+      if (withPhoto && photoDataUrl) {
+        const record = {
+          id: `win-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          questId: quest.id,
+          title: quest.title,
+          category: quest.category,
+          photoUrl: photoDataUrl,
+          completedAt: new Date().toISOString(),
+          comment,
+          aiVerdict: verdict,
+          xpEarned: totalXp,
+        };
+        await GalleryDB.put(record);
+        state.completedQuests = await GalleryDB.getAll();
+        state.activeTab = 'gallery';
+      }
+
+      state.currentQuest = null;
+      state.rerollsCount = 0;
+      state.challengeBanner = false;
+
+      closeModal();
+      renderHeader();
+      renderDailyBanner();
+      renderChallengeBanner();
+      renderOrbContent();
+      renderActionPanel();
+
+      SoundFX.playVictory();
+      TelegramBridge.haptic('success');
+      launchConfetti();
+
+      const bonusText = firstTryBonus > 0 ? ' (включая +10 XP с первой попытки!)' : '';
+      showToast(`Победа засчитана! +${totalXp} XP${bonusText} 🔥`, 4500);
+    }
+
+    /* ============================================================================
+       12. ГАЛЕРЕЯ ПОБЕД И ГЕНЕРАЦИЯ PNG-КАРТОЧКИ 1080×1920 ДЛЯ СТОРИС
+       ============================================================================ */
+    function renderGallery() {
+      const container = document.getElementById('viewGallery');
+      if (!container) return;
+
+      const list = state.completedQuests.filter((item) =>
+        state.galleryFilter === 'all' ? true : item.category === state.galleryFilter
+      );
+
+      const filterButtons = [
+        { key: 'all', label: `Все (${state.completedQuests.length})` },
+        ...Object.entries(CATEGORY_LABELS)
+          .map(([k, v]) => ({ key: k, label: `${v.emoji} ${v.name} (${state.completedQuests.filter((x) => x.category === k).length})` }))
+          .filter((x) => !x.label.endsWith('(0)')),
+      ];
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-purple-500/20">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2">🏆 Галерея побед</h2>
+            <p class="text-xs sm:text-sm text-purple-300">Твои реальные фото-доказательства победы над скукой</p>
+          </div>
+          ${state.completedQuests.length > 0 ? `
+            <div class="flex items-center gap-2">
+              <span class="text-xs px-3 py-1.5 rounded-xl bg-purple-900/40 border border-purple-500/30 text-purple-200">
+                Фото: <strong class="text-cyan-300">${state.completedQuests.length}</strong>
+              </span>
+              <button id="clearGalleryBtn" class="text-xs text-rose-400 hover:text-rose-300 px-3 py-1.5 rounded-xl bg-rose-950/40 border border-rose-500/25">
+                Очистить
+              </button>
+            </div>
+          ` : ''}
+        </div>
+
+        ${state.completedQuests.length > 0 ? `
+          <div id="galleryFilters" class="flex items-center gap-1.5 overflow-x-auto pb-3 mb-4 no-scrollbar text-xs">
+            ${filterButtons.map((b) => `
+              <button data-gf="${b.key}" class="px-3 py-1.5 rounded-xl font-semibold whitespace-nowrap transition-all ${
+                state.galleryFilter === b.key
+                  ? 'bg-purple-600 text-white shadow'
+                  : 'bg-purple-950/40 text-purple-300 hover:bg-purple-900/40'
+              }">${b.label}</button>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${state.completedQuests.length === 0 ? `
+          <div class="flex flex-col items-center justify-center p-10 text-center rounded-3xl bg-[#140c2e]/60 border border-purple-500/20">
+            <div class="text-4xl mb-3">✨</div>
+            <h3 class="text-lg font-extrabold text-white mb-1">Галерея пока пуста</h3>
+            <p class="text-xs sm:text-sm text-gray-400 max-w-sm">Запусти торнадо, выполни квест и прикрепи фото-пруф — здесь появятся твои карточки побед!</p>
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            ${list.map((item) => {
+              const cat = CATEGORY_LABELS[item.category] || CATEGORY_LABELS.random;
+              return `
+                <div class="group bg-[#130b29] border border-purple-500/30 hover:border-cyan-400/50 rounded-2xl overflow-hidden shadow-lg transition-all flex flex-col">
+                  <div data-open-id="${item.id}" class="relative aspect-square bg-black cursor-pointer overflow-hidden">
+                    <img src="${item.photoUrl}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                    <span class="absolute top-2.5 left-2.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/70 text-amber-300 border border-amber-400/35">
+                      🔥 +${item.xpEarned} XP
+                    </span>
+                    <button data-del-id="${item.id}" title="Удалить" class="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/70 hover:bg-rose-600 text-gray-300 hover:text-white text-xs">🗑</button>
+                  </div>
+                  <div class="p-3.5 flex flex-col flex-1 justify-between space-y-2">
+                    <div>
+                      <div class="flex items-center justify-between text-[11px] text-gray-400 mb-1">
+                        <span class="text-purple-300 font-semibold">${cat.emoji} ${cat.name}</span>
+                        <span>${new Date(item.completedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}</span>
+                      </div>
+                      <h4 class="text-sm font-bold text-white line-clamp-2">${escapeHtml(item.title)}</h4>
+                      ${item.comment ? `<p class="text-xs text-gray-300 italic mt-1.5 line-clamp-2">«${escapeHtml(item.comment)}»</p>` : ''}
+                    </div>
+                    ${item.aiVerdict ? `<div class="text-[11px] text-cyan-200 bg-cyan-950/40 border border-cyan-500/20 p-2 rounded-xl line-clamp-2">✨ ${escapeHtml(item.aiVerdict)}</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+
+      container.querySelectorAll('button[data-gf]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.galleryFilter = btn.dataset.gf;
+          renderGallery();
+        });
+      });
+
+      container.querySelectorAll('[data-open-id]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const item = state.completedQuests.find((x) => x.id === el.dataset.openId);
+          if (item) openPhotoViewModal(item);
+        });
+      });
+
+      container.querySelectorAll('button[data-del-id]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openConfirmModal('Удалить эту карточку из галереи?', async () => {
+            await GalleryDB.remove(btn.dataset.delId);
+            state.completedQuests = await GalleryDB.getAll();
+            renderHeader();
+            renderGallery();
+            showToast('Карточка удалена');
+          });
+        });
+      });
+
+      document.getElementById('clearGalleryBtn')?.addEventListener('click', () => {
+        openConfirmModal('Очистить всю галерею фото-побед? XP и уровень сохранятся.', async () => {
+          await GalleryDB.clear();
+          state.completedQuests = [];
+          renderHeader();
+          renderGallery();
+          showToast('Галерея очищена');
+        });
+      });
+    }
+
+    function openConfirmModal(message, onConfirm) {
+      openModalHtml(`
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div class="bg-[#150d30] border border-rose-500/40 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 animate-fade-up">
+            <h3 class="text-base font-extrabold text-white">Подтверждение</h3>
+            <p class="text-xs sm:text-sm text-gray-300">${escapeHtml(message)}</p>
+            <div class="flex items-center justify-end gap-2">
+              <button id="confCancelBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-gray-300 hover:text-white bg-purple-950/60">Отмена</button>
+              <button id="confOkBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-rose-600 hover:bg-rose-500">Подтвердить</button>
+            </div>
+          </div>
+        </div>
+      `);
+      document.getElementById('confCancelBtn').addEventListener('click', closeModal);
+      document.getElementById('confOkBtn').addEventListener('click', async () => {
+        closeModal();
+        await onConfirm();
+      });
+    }
+
+    function openPhotoViewModal(item) {
+      const cat = CATEGORY_LABELS[item.category] || CATEGORY_LABELS.random;
+      openModalHtml(`
+        <div id="photoBackdrop" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+          <div class="bg-[#150d30] border border-purple-500/40 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl my-auto animate-fade-up">
+            <div class="relative bg-black max-h-[55vh] flex items-center justify-center">
+              <img src="${item.photoUrl}" alt="${escapeHtml(item.title)}" class="w-full max-h-[55vh] object-contain" />
+              <button id="closePhotoViewBtn" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/75 text-white font-bold">✕</button>
+            </div>
+            <div class="p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-purple-300">${cat.emoji} ${cat.name}</span>
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/35">+${item.xpEarned} XP</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">${escapeHtml(item.title)}</h3>
+              ${item.comment ? `<p class="text-xs sm:text-sm text-gray-200 bg-purple-950/50 p-2.5 rounded-xl border border-purple-500/20">«${escapeHtml(item.comment)}»</p>` : ''}
+              ${item.aiVerdict ? `<div class="text-xs sm:text-sm text-cyan-200 bg-cyan-950/45 border border-cyan-500/30 p-3 rounded-xl">✨ ${escapeHtml(item.aiVerdict)}</div>` : ''}
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <span class="text-[11px] text-gray-400">${new Date(item.completedAt).toLocaleString('ru-RU')}</span>
+                <button id="downloadStoryPngBtn" class="bg-gradient-to-r from-fuchsia-600 to-cyan-500 hover:from-fuchsia-500 hover:to-cyan-400 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-lg active:scale-95">
+                  📥 Скачать карточку (PNG 9:16)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('closePhotoViewBtn').addEventListener('click', closeModal);
+      document.getElementById('photoBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'photoBackdrop') closeModal();
+      });
+      document.getElementById('downloadStoryPngBtn').addEventListener('click', () => generateStoryPng(item));
+    }
+
+    // Генерация PNG-карточки 1080x1920 для сторис через offscreen canvas
+    function generateStoryPng(item) {
+      const cat = CATEGORY_LABELS[item.category] || CATEGORY_LABELS.random;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext('2d');
+
+      const drawRoundedRect = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      };
+
+      const wrapText = (text, x, y, maxW, lineH, maxLines = 3) => {
+        const words = String(text).split(' ');
+        let line = '';
+        let lineCount = 0;
+        for (let i = 0; i < words.length; i++) {
+          const test = line ? `${line} ${words[i]}` : words[i];
+          if (ctx.measureText(test).width > maxW && line) {
+            lineCount++;
+            if (lineCount >= maxLines) {
+              ctx.fillText(line + '…', x, y);
+              return y + lineH;
+            }
+            ctx.fillText(line, x, y);
+            line = words[i];
+            y += lineH;
+          } else {
+            line = test;
+          }
+        }
+        if (line) ctx.fillText(line, x, y);
+        return y + lineH;
+      };
+
+      // Фон
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
+      bg.addColorStop(0, '#090518');
+      bg.addColorStop(0.5, '#1a0b3a');
+      bg.addColorStop(1, '#081a2c');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      // Неоновые пятна
+      const glow1 = ctx.createRadialGradient(200, 260, 20, 200, 260, 420);
+      glow1.addColorStop(0, 'rgba(232,121,249,0.28)');
+      glow1.addColorStop(1, 'rgba(232,121,249,0)');
+      ctx.fillStyle = glow1;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      const glow2 = ctx.createRadialGradient(900, 1500, 20, 900, 1500, 460);
+      glow2.addColorStop(0, 'rgba(34,211,238,0.25)');
+      glow2.addColorStop(1, 'rgba(34,211,238,0)');
+      ctx.fillStyle = glow2;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      const img = new Image();
+      img.onload = () => {
+        // Верхний бейдж
+        ctx.fillStyle = 'rgba(168,85,247,0.25)';
+        drawRoundedRect(80, 100, 420, 74, 37);
+        ctx.fill();
+        ctx.fillStyle = '#e9d5ff';
+        ctx.font = 'bold 34px Onest, sans-serif';
+        ctx.fillText(`${cat.emoji} ${cat.name}`, 115, 148);
+
+        // Бейдж +XP
+        ctx.fillStyle = 'rgba(251,191,36,0.22)';
+        drawRoundedRect(760, 100, 240, 74, 37);
+        ctx.fill();
+        ctx.fillStyle = '#fcd34d';
+        ctx.font = '900 36px Onest, sans-serif';
+        ctx.fillText(`🔥 +${item.xpEarned} XP`, 795, 150);
+
+        // Фото со скруглёнными углами
+        const px = 80, py = 230, pw = 920, ph = 920;
+        ctx.save();
+        drawRoundedRect(px, py, pw, ph, 48);
+        ctx.clip();
+        const scale = Math.max(pw / img.width, ph / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(34,211,238,0.6)';
+        ctx.lineWidth = 6;
+        drawRoundedRect(px, py, pw, ph, 48);
+        ctx.stroke();
+
+        // Название квеста
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 54px Onest, sans-serif';
+        let curY = wrapText(item.title, 80, 1245, 920, 68, 3);
+
+        // Вердикт Шара
+        if (item.aiVerdict) {
+          ctx.fillStyle = 'rgba(34,211,238,0.14)';
+          drawRoundedRect(80, curY + 20, 920, 190, 32);
+          ctx.fill();
+          ctx.fillStyle = '#a5f3fc';
+          ctx.font = '600 34px Onest, sans-serif';
+          wrapText(`✨ ${item.aiVerdict}`, 115, curY + 85, 850, 48, 3);
+        }
+
+        // Логотип и подпись внизу
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(130, 1785, 34, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 32px Onest, sans-serif';
+        ctx.fillText('8', 120, 1796);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 36px Onest, sans-serif';
+        ctx.fillText('ПОБЕДА НАД ЛЕНЬЮ', 190, 1782);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 28px Onest, sans-serif';
+        ctx.fillText(new Date(item.completedAt).toLocaleDateString('ru-RU'), 190, 1822);
+
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `victory-${Date.now()}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          showToast('Карточка PNG 9:16 скачана! 📥');
+        }, 'image/png');
+      };
+      img.src = item.photoUrl;
+    }
+
+    /* ============================================================================
+       13. КАТАЛОГ ВСЕХ 1500+ КВЕСТОВ + ФОРМА «+ СВОЙ КВЕСТ»
+       ============================================================================ */
+    function openCatalogModal() {
+      let search = '';
+      let catFilter = 'all';
+      let showCreateForm = false;
+
+      const renderCatalog = () => {
+        const all = getAllQuests();
+        const filtered = all.filter((q) => {
+          if (catFilter !== 'all' && q.category !== catFilter) return false;
+          if (search && !`${q.title} ${q.description}`.toLowerCase().includes(search.toLowerCase())) return false;
+          return true;
+        });
+        const shown = filtered.slice(0, 80);
+
+        openModalHtml(`
+          <div class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md">
+            <div class="bg-[#150d30] border border-purple-500/40 rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl animate-fade-up">
+              <div class="p-4 sm:p-5 border-b border-purple-500/20 flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-white">📚 База квестов (${all.length})</h3>
+                  <p class="text-xs text-purple-300">Выбери любой квест вручную или добавь свой</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="toggleAddQuestBtn" class="bg-gradient-to-r from-fuchsia-600 to-cyan-500 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl">
+                    ${showCreateForm ? '← К списку' : '+ Свой квест'}
+                  </button>
+                  <button id="closeCatBtn" class="p-1.5 rounded-full hover:bg-purple-900/50 text-gray-400 hover:text-white">✕</button>
+                </div>
+              </div>
+
+              ${showCreateForm ? `
+                <form id="customQuestForm" class="p-5 space-y-3 overflow-y-auto">
+                  <div>
+                    <label class="block text-xs font-bold text-purple-200 mb-1">Название квеста *</label>
+                    <input id="cqTitle" required maxlength="90" placeholder="Например: Сделать 15 отжиманий" class="w-full bg-[#0e0821] border border-purple-500/35 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-purple-200 mb-1">Описание *</label>
+                    <textarea id="cqDesc" required rows="3" maxlength="260" placeholder="Короткая инструкция, что именно нужно сделать..." class="w-full bg-[#0e0821] border border-purple-500/35 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <div>
+                      <label class="block text-xs font-bold text-purple-200 mb-1">Категория</label>
+                      <select id="cqCat" class="w-full bg-[#0e0821] border border-purple-500/35 rounded-xl px-2 py-2 text-xs text-white">
+                        ${Object.entries(CATEGORY_LABELS).map(([k, v]) => `<option value="${k}">${v.emoji} ${v.name}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-purple-200 mb-1">Минут</label>
+                      <input id="cqDur" type="number" min="1" max="120" value="5" class="w-full bg-[#0e0821] border border-purple-500/35 rounded-xl px-3 py-2 text-xs text-white" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-purple-200 mb-1">XP</label>
+                      <input id="cqXp" type="number" min="10" max="150" value="50" class="w-full bg-[#0e0821] border border-purple-500/35 rounded-xl px-3 py-2 text-xs text-white" />
+                    </div>
+                  </div>
+                  <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold py-3 rounded-xl text-sm shadow-lg active:scale-95">
+                    💾 Сохранить и добавить в Шар
+                  </button>
+                </form>
+              ` : `
+                <div class="p-4 space-y-2.5 border-b border-purple-500/15">
+                  <div class="flex gap-2">
+                    <input id="catSearchInput" value="${escapeHtml(search)}" placeholder="Поиск по базе (например: чай, планка, книга)..." class="flex-1 bg-[#0e0821] border border-purple-500/30 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400" />
+                    <select id="catSelectFilter" class="bg-[#0e0821] border border-purple-500/30 rounded-xl px-2.5 py-2 text-xs text-white">
+                      <option value="all" ${catFilter === 'all' ? 'selected' : ''}>Все</option>
+                      ${Object.entries(CATEGORY_LABELS).map(([k, v]) => `<option value="${k}" ${catFilter === k ? 'selected' : ''}>${v.emoji} ${v.name}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="text-[11px] text-gray-400">Найдено: <strong class="text-cyan-300">${filtered.length}</strong> (показаны первые ${shown.length})</div>
+                </div>
+                <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                  ${shown.map((q) => {
+                    const cat = CATEGORY_LABELS[q.category] || CATEGORY_LABELS.random;
+                    return `
+                      <div class="p-3 rounded-2xl bg-purple-950/40 border border-purple-500/20 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="text-[10px] text-purple-300 font-bold">${cat.emoji} ${cat.name} • ⏱ ${q.durationMinutes}м • +${q.xp} XP</div>
+                          <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(q.title)}</div>
+                        </div>
+                        <button data-pick-id="${q.id}" class="shrink-0 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Взять</button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `);
+
+        document.getElementById('closeCatBtn').addEventListener('click', closeModal);
+        document.getElementById('toggleAddQuestBtn').addEventListener('click', () => {
+          showCreateForm = !showCreateForm;
+          renderCatalog();
+        });
+
+        if (showCreateForm) {
+          document.getElementById('customQuestForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('cqTitle').value.trim();
+            const description = document.getElementById('cqDesc').value.trim();
+            const category = document.getElementById('cqCat').value;
+            const durationMinutes = Math.max(1, parseInt(document.getElementById('cqDur').value, 10) || 5);
+            const xp = Math.min(150, Math.max(10, parseInt(document.getElementById('cqXp').value, 10) || 50));
+            if (!title || !description) return;
+
+            const newQ = {
+              id: `custom-${Date.now()}`,
+              baseKey: `custom:${Date.now()}`,
+              category,
+              title,
+              description,
+              durationMinutes,
+              xp,
+              difficulty: xp >= 70 ? 'эпик' : xp >= 50 ? 'средне' : 'легко',
+              indoor: true,
+              quiet: true,
+              photoPrompt: 'Фото твоего результата',
+            };
+            state.customQuests.unshift(newQ);
+            saveJson(STORAGE_KEYS.customQuests, state.customQuests);
+            state.currentQuest = newQ;
+            state.rerollsCount = 0;
+            closeModal();
+            renderHeader();
+            updateFilterCounter();
+            renderOrbContent();
+            renderActionPanel();
+            showToast('Свой квест добавлен в Шар! ✨');
+          });
+        } else {
+          document.getElementById('catSearchInput')?.addEventListener('input', (e) => {
+            search = e.target.value;
+            renderCatalog();
+            const inp = document.getElementById('catSearchInput');
+            if (inp) { inp.focus(); inp.setSelectionRange(search.length, search.length); }
+          });
+          document.getElementById('catSelectFilter')?.addEventListener('change', (e) => {
+            catFilter = e.target.value;
+            renderCatalog();
+          });
+          document.querySelectorAll('button[data-pick-id]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const found = all.find((x) => x.id === btn.dataset.pickId);
+              if (found) {
+                state.activeTab = 'ball';
+                state.currentQuest = found;
+                state.rerollsCount = 0;
+                closeModal();
+                renderHeader();
+                renderOrbContent();
+                renderActionPanel();
+              }
+            });
+          });
+        }
+      };
+
+      renderCatalog();
+    }
+
+    /* ============================================================================
+       14. ОКНО СТАТИСТИКИ, СБРОС СКРЫТЫХ И ЭКСПОРТ/ИМПОРТ JSON
+       ============================================================================ */
+    function openStatsModal() {
+      let currentTitle = LEVEL_TITLES[0].title;
+      let prevThreshold = 0;
+      let nextThreshold = LEVEL_TITLES[1].minXp;
+
+      for (let i = LEVEL_TITLES.length - 1; i >= 0; i--) {
+        if (state.stats.xp >= LEVEL_TITLES[i].minXp) {
+          currentTitle = LEVEL_TITLES[i].title;
+          prevThreshold = LEVEL_TITLES[i].minXp;
+          nextThreshold = LEVEL_TITLES[i + 1]?.minXp || LEVEL_TITLES[i].minXp * 1.5;
+          break;
+        }
+      }
+      const progress = Math.min(100, Math.max(0, ((state.stats.xp - prevThreshold) / Math.max(1, nextThreshold - prevThreshold)) * 100));
+
+      openModalHtml(`
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
+          <div class="bg-[#150d30] border border-purple-500/40 rounded-3xl w-full max-w-md p-5 sm:p-6 shadow-2xl my-auto space-y-4 animate-fade-up">
+            <div class="flex items-center justify-between pb-2 border-b border-purple-500/20">
+              <h3 class="text-base sm:text-lg font-extrabold text-white">🏆 Твой прогресс</h3>
+              <button id="closeStatsBtn" class="p-1.5 rounded-full hover:bg-purple-900/50 text-gray-400 hover:text-white">✕</button>
+            </div>
+
+            <div class="text-center p-4 rounded-2xl bg-gradient-to-b from-purple-900/50 to-indigo-950/60 border border-purple-500/30">
+              <span class="text-xs uppercase font-extrabold tracking-widest text-cyan-300">Уровень ${state.stats.level}</span>
+              <h4 class="text-xl font-black text-white mt-1 mb-3">${currentTitle}</h4>
+              <div class="w-full bg-black/50 rounded-full h-3 p-0.5 border border-purple-500/30 overflow-hidden mb-1.5">
+                <div class="bg-gradient-to-r from-fuchsia-500 via-purple-500 to-cyan-400 h-full rounded-full" style="width:${progress}%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-gray-400">
+                <span>${state.stats.xp} XP</span>
+                <span>До след. ранга: ${Math.max(0, Math.round(nextThreshold - state.stats.xp))} XP</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-3 rounded-2xl bg-purple-950/45 border border-purple-500/20">
+                <div class="text-lg font-black text-amber-300">🔥 ${state.stats.streakDays}</div>
+                <div class="text-[10px] text-gray-400">Дней серия</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-purple-950/45 border border-purple-500/20">
+                <div class="text-lg font-black text-cyan-300">✅ ${state.stats.totalCompleted || 0}</div>
+                <div class="text-[10px] text-gray-400">Выполнено</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-purple-950/45 border border-purple-500/20">
+                <div class="text-lg font-black text-fuchsia-300">👁️ ${state.hiddenKeys.length}</div>
+                <div class="text-[10px] text-gray-400">Скрыто</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+              ${LEVEL_TITLES.map((lvl) => {
+                const ok = state.stats.xp >= lvl.minXp;
+                return `
+                  <div class="flex items-center justify-between p-2 rounded-xl text-xs ${ok ? 'bg-purple-900/35 text-white border border-purple-500/30 font-semibold' : 'bg-black/20 text-gray-500'}">
+                    <span>${ok ? '✓' : '🔒'} ${lvl.title}</span>
+                    <span class="text-[10px] font-mono">${lvl.minXp} XP</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Управление скрытыми и резервная копия JSON -->
+            <div class="pt-3 border-t border-purple-500/20 space-y-2">
+              ${state.hiddenKeys.length > 0 ? `
+                <button id="resetHiddenBtn" class="w-full py-2 px-3 rounded-xl bg-rose-950/50 hover:bg-rose-900/50 border border-rose-500/30 text-rose-200 text-xs font-bold">
+                  Сбросить скрытые квесты (${state.hiddenKeys.length})
+                </button>
+              ` : ''}
+              <div class="grid grid-cols-2 gap-2">
+                <button id="exportJsonBtn" class="py-2 px-3 rounded-xl bg-purple-900/50 hover:bg-purple-800/70 border border-purple-500/35 text-cyan-200 text-xs font-bold">
+                  ⬇ Экспорт JSON
+                </button>
+                <label class="cursor-pointer text-center py-2 px-3 rounded-xl bg-purple-900/50 hover:bg-purple-800/70 border border-purple-500/35 text-purple-200 text-xs font-bold">
+                  ⬆ Импорт JSON
+                  <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('closeStatsBtn').addEventListener('click', closeModal);
+      document.getElementById('resetHiddenBtn')?.addEventListener('click', () => {
+        state.hiddenKeys = [];
+        saveJson(STORAGE_KEYS.hiddenKeys, []);
+        updateFilterCounter();
+        openStatsModal();
+        showToast('Все скрытые квесты возвращены в Шар ✨');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const payload = {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          stats: state.stats,
+          customQuests: state.customQuests,
+          hiddenKeys: state.hiddenKeys,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `antilazy-backup-${getLocalDateStr(0)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('Резервная копия прогресса скачана ⬇');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || typeof parsed !== 'object' || !parsed.stats || typeof parsed.stats.xp !== 'number') {
+              throw new Error('Invalid format');
+            }
+            state.stats = { ...state.stats, ...parsed.stats };
+            if (Array.isArray(parsed.customQuests)) state.customQuests = parsed.customQuests;
+            if (Array.isArray(parsed.hiddenKeys)) state.hiddenKeys = parsed.hiddenKeys;
+            saveJson(STORAGE_KEYS.stats, state.stats);
+            saveJson(STORAGE_KEYS.customQuests, state.customQuests);
+            saveJson(STORAGE_KEYS.hiddenKeys, state.hiddenKeys);
+            renderHeader();
+            renderDailyBanner();
+            updateFilterCounter();
+            openStatsModal();
+            showToast('Прогресс успешно восстановлен из JSON! ✅');
+          } catch {
+            showToast('Ошибка: файл повреждён или не является копией прогресса');
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    /* ============================================================================
+       15. ДАТЧИК ТРЯСКИ ТЕЛЕФОНА (АКСЕЛЕРОМЕТР + iOS PERMISSION)
+       ============================================================================ */
+    let lastShakeTime = 0;
+    let lastSampleTime = 0;
+    let lastX = null, lastY = null, lastZ = null;
+
+    function handleDeviceMotion(e) {
+      state.shakeEventsReceived++;
+      const now = Date.now();
+      if (now - lastSampleTime < 80) return;
+      lastSampleTime = now;
+
+      const acc = e.acceleration;
+      const accG = e.accelerationIncludingGravity;
+      let triggered = false;
+
+      if (acc && acc.x !== null && acc.y !== null && acc.z !== null) {
+        const mag = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
+        if (mag > 11.5) triggered = true;
+      }
+
+      if (!triggered && accG && accG.x !== null && accG.y !== null && accG.z !== null) {
+        if (lastX !== null) {
+          const delta = Math.abs(accG.x - lastX) + Math.abs(accG.y - lastY) + Math.abs(accG.z - lastZ);
+          if (delta > 15) triggered = true;
+        }
+        lastX = accG.x; lastY = accG.y; lastZ = accG.z;
+      }
+
+      if (triggered && now - lastShakeTime > 1600 && state.activeTab === 'ball' && !state.isShaking) {
+        lastShakeTime = now;
+        try { if (navigator.vibrate) navigator.vibrate([45, 30, 60]); } catch {}
+        triggerTornadoRoll(Boolean(state.currentQuest));
+      }
+    }
+
+    function attachShakeListener() {
+      if (state.shakeActive) return;
+      try {
+        window.addEventListener('devicemotion', handleDeviceMotion);
+        state.shakeActive = true;
+        document.getElementById('shakePermBtn')?.classList.add('border-cyan-400/60', 'text-cyan-300');
+      } catch {}
+    }
+
+    async function requestShakePermission() {
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          const res = await DeviceMotionEvent.requestPermission();
+          if (res === 'granted') {
+            attachShakeListener();
+            showToast('Тряска включена! Потряси телефон 📱');
+          } else {
+            showToast('Доступ к датчику отклонён в настройках браузера');
+          }
+        } else {
+          attachShakeListener();
+          setTimeout(() => {
+            if (state.shakeEventsReceived > 0) {
+              showToast('Датчик тряски активен! Потряси телефон 📱');
+            } else {
+              showToast('Тряска работает на телефоне при открытии по HTTPS (вне iframe)');
+            }
+          }, 500);
+        }
+      } catch {
+        showToast('Датчик движения недоступен в этом окружении');
+      }
+    }
+
+    /* ============================================================================
+       16. ВЫЗОВ ОТ ДРУГА ЧЕРЕЗ #quest=... ИЛИ Telegram startapp
+       ============================================================================ */
+    function checkChallengeHash() {
+      try {
+        let questId = '';
+        const hash = window.location.hash || '';
+        const match = hash.match(/#quest=([^&]+)/);
+        if (match) {
+          questId = decodeURIComponent(match[1]);
+        } else {
+          const startParam = TelegramBridge.getStartParam();
+          if (startParam.startsWith('quest_')) {
+            questId = startParam.slice('quest_'.length);
+          }
+        }
+        if (!questId) return;
+
+        const found = getAllQuests().find((q) => q.id === questId);
+        if (found) {
+          state.activeTab = 'ball';
+          state.currentQuest = found;
+          state.challengeBanner = true;
+          state.rerollsCount = 0;
+          renderHeader();
+          renderChallengeBanner();
+          renderOrbContent();
+          renderActionPanel();
+          showToast('🔥 Тебе бросили вызов! Примешь квест?');
+        }
+      } catch {}
+    }
+
+    /* ============================================================================
+       17. ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
+       ============================================================================ */
+    window.addEventListener('DOMContentLoaded', async () => {
+      SoundFX.enabled = loadJson(STORAGE_KEYS.sound, true);
+      TelegramBridge.init();
+      normalizeStreakOnLoad();
+
+      await GalleryDB.init();
+      state.completedQuests = await GalleryDB.getAll();
+
+      initTornadoParticles();
+      renderSoundButton();
+      renderHeader();
+      renderDailyBanner();
+      renderCategoryPills();
+      renderContextChips();
+      updateFilterCounter();
+      renderOrbContent();
+      renderActionPanel();
+
+      // Авто-подключение датчика тряски на Android (где не нужен явный клик)
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
+        attachShakeListener();
+      }
+
+      // События навигации и кнопок
+      document.getElementById('logoBtn').addEventListener('click', () => {
+        state.activeTab = 'ball';
+        renderHeader();
+      });
+      document.getElementById('tabBallBtn').addEventListener('click', () => {
+        state.activeTab = 'ball';
+        renderHeader();
+      });
+      document.getElementById('tabGalleryBtn').addEventListener('click', () => {
+        state.activeTab = 'gallery';
+        renderHeader();
+      });
+      document.getElementById('statsBtn').addEventListener('click', openStatsModal);
+      document.getElementById('catalogBtn').addEventListener('click', openCatalogModal);
+      document.getElementById('catalogMobileBtn').addEventListener('click', openCatalogModal);
+      document.getElementById('shakePermBtn').addEventListener('click', requestShakePermission);
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        SoundFX.enabled = !SoundFX.enabled;
+        saveJson(STORAGE_KEYS.sound, SoundFX.enabled);
+        renderSoundButton();
+        showToast(SoundFX.enabled ? 'Звуки включены 🔊' : 'Звуки выключены 🔇', 2000);
+      });
+      document.getElementById('magicOrb').addEventListener('click', () => triggerTornadoRoll(Boolean(state.currentQuest)));
+
+      document.getElementById('takeDailyBtn').addEventListener('click', () => {
+        state.currentQuest = getDailyQuest();
+        state.rerollsCount = 0;
+        state.activeTab = 'ball';
+        SoundFX.playReveal();
+        TelegramBridge.haptic('light');
+        renderHeader();
+        renderOrbContent();
+        renderActionPanel();
+      });
+
+      document.getElementById('dismissChallengeBtn').addEventListener('click', () => {
+        state.challengeBanner = false;
+        renderChallengeBanner();
+      });
+
+      // Поле vibeInput
+      const vibeInput = document.getElementById('vibeInput');
+      const clearVibeBtn = document.getElementById('clearVibeBtn');
+      vibeInput.addEventListener('input', (e) => {
+        state.vibeNote = e.target.value;
+        clearVibeBtn.classList.toggle('hidden', !state.vibeNote);
+        updateFilterCounter();
+      });
+      clearVibeBtn.addEventListener('click', () => {
+        state.vibeNote = '';
+        vibeInput.value = '';
+        clearVibeBtn.classList.add('hidden');
+        updateFilterCounter();
+      });
+
+      // Быстрые чипы контекста
+      document.querySelectorAll('#contextChips button[data-ctx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.ctx;
+          state.contextFilters[key] = !state.contextFilters[key];
+          TelegramBridge.haptic('select');
+          renderContextChips();
+          updateFilterCounter();
+        });
+      });
+
+      // Горячие клавиши: Пробел (запуск шара) и Escape (закрытие модалок)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          return;
+        }
+        const tag = document.activeElement?.tagName;
+        if (e.code === 'Space' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          const modalOpen = Boolean(document.getElementById('modalRoot')?.innerHTML);
+          if (!modalOpen && state.activeTab === 'ball') {
+            e.preventDefault();
+            triggerTornadoRoll(Boolean(state.currentQuest));
+          }
+        }
+      });
+
+      window.addEventListener('hashchange', checkChallengeHash);
+      checkChallengeHash();
+    });
+  </script>
+</body>
+</html>
